@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sao Học Giỏi 3</title>
+  <meta name="claude:search" content="Ứng dụng học lớp 3 bằng tiếng Việt cho bé gái: Toán, Tiếng Việt và Tiếng Anh (20 Unit, từ điển Anh Việt). Bé đi theo bản đồ khu vườn cùng Cherry và Berry, xem bài học có hình, sơ đồ tư duy, giải toán có lời văn từng bước, viết đoạn văn cảm nghĩ, sửa câu sai, thi thử, đọc truyện và chơi trò chơi. Giao diện khu vườn hoa màu hồng, tím, xanh lá.">
+  <meta name="theme-color" content="#ffc2d6">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sao Học Giỏi 3">
+  <meta name="description" content="Khu vườn học tập lớp 3 của Cherry và Berry: Toán, Tiếng Việt, Tiếng Anh với bài học có hình, sơ đồ tư duy, toán có lời văn, viết đoạn văn, hơn 3.000 câu hỏi, từ điển Anh Việt, trò chơi và truyện đọc.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/app-icon-192.png">
+  <link rel="icon" href="./assets/app-icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./giao-dien.css">
+  <script defer src="./content.js"></script>
+  <script defer src="./question-bank.js"></script>
+  <script defer src="./extra-lop3.js"></script>
+  <script defer src="./fun-corner.js"></script>
+  <script defer src="./reading-library.js"></script>
+  <script defer src="./hinh-ve.js"></script>
+  <script defer src="./bieu-tuong.js"></script>
+  <script defer src="./sua-cau-hoi.js"></script>
+  <script defer src="./cau-hoi-toan.js"></script>
+  <script defer src="./cau-hoi-tv.js"></script>
+  <script defer src="./toan-loi-van.js"></script>
+  <script defer src="./viet-doan.js"></script>
+  <script defer src="./bai-hoc.js"></script>
+  <script defer src="./so-do-tu-duy-data.js"></script>
+  <script defer src="./tieng-anh-data.js"></script>
+  <script defer src="./tieng-anh-truyen.js"></script>
+  <script defer src="./tieng-anh-tu-dien.js"></script>
+  <script defer src="./tieng-anh-chu-de.js"></script>
+  <script defer src="./tieng-anh-kho.js"></script>
+  <script defer src="./dang-bai.js"></script>
+  <script defer src="./tieng-anh.js"></script>
+  <script defer src="./hoc-lieu.js"></script>
+  <script defer src="./tro-choi.js"></script>
+  <script defer src="./nhac-nen.js"></script>
+  <script defer src="./trang-chu.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./dong-bo.js"></script>
+</head>
+<body class="theme-cherry" data-bg="paper">
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand" id="brandHomeBtn" type="button" aria-label="Về trang chủ">
+        <svg class="brand-hoa" viewBox="0 0 60 60" aria-hidden="true"><path d="M20 36Q22 16 38 8M40 38Q42 20 38 8" fill="none" stroke="#3e9b5f" stroke-width="4" stroke-linecap="round"/><path d="M38 8q12-6 18 4-10 7-18-4z" fill="#3e9b5f"/><circle cx="18" cy="42" r="13" fill="#d42a5b"/><circle cx="41" cy="43" r="13" fill="#7a5bd0"/><path d="m18 34 2.500 5 5.500.8-4 3.900 1 5.500-5-2.600-5 2.600 1-5.500-4-3.900 5.500-.8z" fill="#ffd769"/><path d="m41 35 2.500 5 5.500.8-4 3.900 1 5.500-5-2.600-5 2.600 1-5.500-4-3.900 5.500-.8z" fill="#ffd769"/></svg>
+        <span class="brand-name">Sao Học Giỏi <b>3</b></span>
+      </button>
+
+      <div class="topbar-actions">
+        <button class="player-pill" id="headerPlayerSwitch" type="button" title="Đổi Cherry / Berry">
+          <img id="headerAvatar" src="./assets/cherry-mat.webp" alt="Nhân vật đang chọn">
+          <span class="player-pill-meta"><strong id="headerPlayerName">Cherry</strong><small><span id="starCount">0</span> sao</small></span>
+          <span class="switch-badge" aria-hidden="true">⇄</span>
+        </button>
+        <div class="bg-switcher" id="bgSwitcher" role="group" aria-label="Chọn màu nền">
+          <button type="button" class="bg-dot active" data-bg-theme="paper" aria-pressed="true" aria-label="Nền hồng phấn" title="Hồng phấn" style="--dot:#ffd3e0"></button>
+          <button type="button" class="bg-dot" data-bg-theme="sage" aria-pressed="false" aria-label="Nền bạc hà" title="Bạc hà" style="--dot:#c9ecd2"></button>
+          <button type="button" class="bg-dot" data-bg-theme="stone" aria-pressed="false" aria-label="Nền kem vani" title="Kem vani" style="--dot:#ffebc2"></button>
+          <button type="button" class="bg-dot" data-bg-theme="slate" aria-pressed="false" aria-label="Nền oải hương" title="Oải hương" style="--dot:#ddd3fa"></button>
+        </div>
+        <button class="icon-btn sound-toggle" id="soundToggle" type="button" aria-pressed="true" aria-label="Tắt âm thanh" title="Bật hoặc tắt âm thanh"><svg id="soundToggleIcon" class="bt" viewBox="0 0 48 48" aria-hidden="true"><path d="M7 19h7l11-9v28l-11-9H7z"/><path class="song" d="M32 18q5 6 0 12M37 12q10 12 0 24"/><path class="im" d="m32 19 10 10M42 19 32 29"/></svg></button>
+        <button class="install-button" id="installButton" type="button">Cài app</button>
+      </div>
+
+      <nav class="main-nav" aria-label="Điều hướng chính" id="mainNav"></nav>
+    </header>
+
+    <main id="appView" class="main-view" tabindex="-1"><div class="loading-card">Đang mở cổng vườn…</div></main>
+
+    <footer class="app-footer"><span>Tiến độ của Cherry và Berry được lưu riêng cho từng bé.</span></footer>
+  </div>
+
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card">
+      <h3 id="confirmTitle">Em muốn tạm dừng bài này?</h3>
+      <p id="confirmBody">Kết quả lượt đang làm dở sẽ chưa được tính điểm.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="confirmCancel">Làm tiếp</button>
+        <button type="button" class="btn-primary" id="confirmOk">Vẫn rời đi</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="installModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <div class="modal-card">
+      <h3 id="installTitle">Cài app lên iPad, điện thoại</h3>
+      <ol class="install-steps">
+        <li>Mở trang này bằng <strong>Safari</strong> (iPad, iPhone) hoặc <strong>Chrome</strong> (Android).</li>
+        <li>Chạm nút <strong>Chia sẻ</strong> (hoặc menu ba chấm), chọn <strong>Thêm vào Màn hình chính</strong>.</li>
+        <li>Bấm <strong>Thêm</strong>. Từ đó app mở được cả khi mất mạng.</li>
+      </ol>
+      <div class="modal-actions"><button type="button" class="btn-primary" id="installClose">Đã hiểu</button></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
