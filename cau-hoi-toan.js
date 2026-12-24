@@ -163,7 +163,7 @@
   C("Nhìn biểu đồ: lớp nào trồng ít cây nhất?", "Lớp 3A", ["Lớp 3B", "Lớp 3C", "Ba lớp bằng nhau"], "Hàng nào có ít bông hoa nhất?", "Lớp 3A chỉ có 4 bông, tức 20 cây.", { fig: ["bieu-tuong", bt1, "hoa", 5, "cây"] });
   N("Nhìn biểu đồ: cả ba lớp trồng được bao nhiêu cây?", 75, "cây", "Tính số cây từng lớp rồi cộng lại.", "20 + 30 + 25 = 75 cây.", { fig: ["bieu-tuong", bt1, "hoa", 5, "cây"] });
   const bt2 = [["Thứ Hai", 3], ["Thứ Ba", 5], ["Thứ Tư", 2], ["Thứ Năm", 4]];
-  N("Biểu đồ ghi số trang truyện Cherry đọc mỗi ngày. Thứ Ba đọc nhiều hơn thứ Tư mấy trang?", 3, "trang", "Đếm số ngôi sao ở hai hàng rồi lấy số lớn trừ số bé.", "5 − 2 = 3 trang.", { fig: ["bieu-tuong", bt2, "sao"] });
+  N("Biểu đồ ghi số trang truyện Cherry đọc mỗi ngày. Thứ Ba đọc nhiều hơn thứ Tư mấy trang?", 3, "trang", "Đếm số ngôi sao ở hai hàng rồi lấy số lớn trừ số bé.", "5 − 2 = 3 trang.", { fig: ["bieu-tuong", bt2, "sao", 1, "trang"] });
   const b1 = [["Đồ vật", "Tổ 1", "Tổ 2", "Tổ 3"], [["Vở", 25, 30, 28], ["Truyện", 12, 8, 15], ["Bút", 20, 22, 18]]];
   N("Nhìn bảng: tổ 3 quyên góp bao nhiêu quyển truyện?", 15, "quyển", "Tìm hàng Truyện và cột Tổ 3.", "Ô giao nhau ghi số 15.", { fig: ["bang", ...b1] });
   C("Nhìn bảng: tổ nào quyên góp nhiều vở nhất?", "Tổ 2", ["Tổ 1", "Tổ 3", "Ba tổ bằng nhau"], "So sánh ba số ở hàng Vở.", "30 lớn hơn 28 và 25.", { fig: ["bang", ...b1] });
