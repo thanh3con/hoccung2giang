@@ -26,7 +26,7 @@
     [tu("grandma"), [.78, .9]], [tu("dad", "mr long", "mr", "man", "big brother", "ben", "bill", "nam", "minh"), [.86, .84]], [tu("mum", "ms hoa", "ms"), [.84, 1.02]],
     [tu("little brother", "cherry", "mary", "lucy"), [.9, 1.24]], [tu("berry", "linh", "mai", "girl"), [.88, 1.1]]
   ], VAI_EN_KHAC = [.88, 1.16];
-  const KE = { vi: { thuong: [.92, 1.02], buon: [.83, .93], gay: [.99, 1.07], vui: [.97, 1.11] }, en: { thuong: [.84, 1.02], vui: [.86, 1.1] } };
+  const KE = { vi: { thuong: [.92, 1.02], buon: [.83, .93], gay: [.99, 1.07], vui: [.97, 1.11] }, en: { thuong: [.9, 1.02], vui: [.9, 1.08] } };
   // Tâm trạng của lời dẫn, xét theo từng đoạn văn. Truyện tiếng Anh câu rất ngắn nên lời dẫn giữ một giọng cho liền mạch.
   const TAM_TRANG = [["buon", tu("khóc", "nức nở", "qua đời", "buồn", "đau xót", "đau đớn", "thương nhớ", "hối hận", "hóa đá", "tủi", "xót xa", "kiệt sức")], ["gay", tu("bỗng", "đột nhiên", "bất ngờ", "thình lình", "hoảng", "gầm", "sấm", "giật mình", "đuổi theo", "nổi giận", "đánh nhau", "giao chiến")], ["vui", tu("vui mừng", "sung sướng", "hạnh phúc", "reo", "cười", "mừng rỡ", "tưng bừng", "hớn hở")]];
   function vaiCua(ngu, truoc, sau, cu) {
@@ -61,18 +61,20 @@
         day();
       });
     });
+    // Tiếng Anh: "says the mouse" đọc luôn cùng giọng với lời thoại, khỏi đổi giọng nhiều lần gây ngắt quãng.
+    if (ngu === "en") manh.forEach((m, i) => { const t = manh[i - 1]; if (t && !m.thoai && t.thoai && t.b === m.b && /^(says|asks|he says|she says|she asks)\b/i.test(m.chu)) { const k = m.chu.search(/, and |\. /); if (k < 0 || k > 60) m.g = t.g; else { const sau = m.chu.slice(k).replace(/^[,.]\s*/, ""); m.chu = m.chu.slice(0, k + 1); m.g = t.g; if (sau) manh.splice(i + 1, 0, { c: m.c, b: m.b, chu: sau, g: KE.en.thuong }); } } });
     return { cau, manh };
   }
   const vaiTen = t => { for (const [r, g] of VAI_EN) if (r.test(t)) return g; return VAI_EN_KHAC; };
   const camXuc = ([n, c], s) => /!/.test(s) ? [n + .05, c * 1.07] : /\?/.test(s) ? [n, c * 1.05] : /\.\.\.|…/.test(s) ? [n - .06, c] : [n, c];
   // Gộp các mảnh cùng giọng thành một lượt đọc dài; chỉ tách ở chỗ đổi giọng hoặc hết đoạn văn.
   function luotDoc(d, tuCau, v) {
-    const dai = /google/i.test(v.name) && v.localService === false ? 170 : 420, l = [];
+    const dai = /google/i.test(v.name) && v.localService === false ? 200 : d.ngu === "en" ? 900 : 420, l = [];
     if (tuCau <= 0 && d.ten) l.push({ chu: d.ten + ".", g: KE[d.ngu].vui, ph: [{ c: -1, at: 0 }] });
     d.pt.manh.forEach((m, i) => {
       const c = m.c < 0 ? (d.pt.manh[i + 1] || m).c : m.c; if (c < tuCau) return;
       const t = l[l.length - 1], cung = t && t.g[0] === m.g[0] && t.g[1] === m.g[1] && t.ph[0].c >= 0, moiDoan = t && t.b !== m.b;
-      if (cung && t.chu.length + m.chu.length < (dai === 170 ? 170 : moiDoan ? dai : 900)) { t.ph.push({ c: m.c, at: t.chu.length + 1 }); t.chu += (moiDoan && d.ngu === "vi" ? "\n" : " ") + m.chu; t.b = m.b; }
+      if (cung && t.chu.length + m.chu.length < (dai === 200 ? 200 : moiDoan ? dai : 900)) { t.ph.push({ c: m.c, at: t.chu.length + 1 }); t.chu += (moiDoan && d.ngu === "vi" ? "\n" : " ") + m.chu; t.b = m.b; }
       else l.push({ chu: m.chu, g: m.g, b: m.b, ph: [{ c: m.c, at: 0 }] });
     });
     return l;
@@ -139,10 +141,10 @@
     return `<div class="dt" data-dt="${khoa}" data-nhan="${nhan}"><button type="button" class="dt-choi" data-dt-choi="${khoa}" aria-label="${nhan}">${NUT.choi}</button><div class="dt-giua"><p><b class="dt-ten">${nhan}</b><small>khoảng ${phut} phút</small></p><div class="vach"><i style="width:0"></i></div></div><div class="dt-toc" role="group" aria-label="Tốc độ kể">${TOC.map(([k, t]) => `<button type="button" data-dt-toc="${k}" aria-pressed="${toc === k}">${t}</button>`).join("")}</div><button type="button" class="dt-lai" data-dt-lai="${khoa}">Từ đầu</button>${window.DocTo.giongCho(d.ngu) ? "" : `<p class="dt-thieu">Máy này chưa có giọng đọc ${d.ngu === "en" ? "tiếng Anh" : "tiếng Việt"}. Trên máy tính Windows, bố mẹ mở app bằng trình duyệt Edge là nghe được.</p>`}</div>`;
   }
   // Đoạn thứ i của truyện, mỗi câu một thẻ để tô sáng và chạm vào là kể tiếp từ câu đó.
-  function chu(khoa, i) { const d = kho.get(khoa); if (!d.pt) d.pt = phanTich(d); return d.pt.cau.map((c, n) => c.b === i ? `<span class="dt-cau" data-dt-c="${khoa}:${n}">${esc(c.chu)}</span>` : "").join(""); }
+  function chu(khoa, i, ve1 = esc) { const d = kho.get(khoa); if (!d.pt) d.pt = phanTich(d); return d.pt.cau.map((c, n) => c.b === i ? `<span class="dt-cau" data-dt-c="${khoa}:${n}">${ve1(c.chu)}</span>` : "").join(""); }
 
   document.addEventListener("click", e => {
-    const n = e.target.closest("[data-dt-choi],[data-dt-toc],[data-dt-lai],[data-dt-tu],[data-dt-c]"); if (!n) return; const x = n.dataset;
+    if (e.target.closest("[data-w]")) return; const n = e.target.closest("[data-dt-choi],[data-dt-toc],[data-dt-lai],[data-dt-tu],[data-dt-c]"); if (!n) return; const x = n.dataset;
     if (x.dtChoi) bam(x.dtChoi);
     else if (x.dtLai) phat(x.dtLai, 0);
     else if (x.dtToc) { toc = x.dtToc; try { localStorage.setItem("sao-hoc-gioi-lop3-toc-ke", toc); } catch (_e) { /* bỏ qua */ } document.querySelectorAll("[data-dt-toc]").forEach(b => b.setAttribute("aria-pressed", b.dataset.dtToc === toc)); if (S && S.chay) phat(S.khoa, S.cau); }

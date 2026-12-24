@@ -3234,7 +3234,13 @@
     installButton.hidden = true;
   }
   if ("serviceWorker" in navigator && location.protocol !== "file:" && !window.claude) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+    // Có bản mới thì tự nạp lại ngay, trừ khi bé đang làm bài, đang chơi hoặc đang viết.
+    const daCo = Boolean(navigator.serviceWorker.controller);
+    let choNap = false;
+    const napLai = () => { if (choNap && !RUNS[screen] && screen !== "game" && screen !== "vietvan" && !(window.speechSynthesis && window.speechSynthesis.speaking)) location.reload(); };
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (daCo && !choNap) { choNap = true; napLai(); setInterval(napLai, 5000); } });
+    const dangKi = () => navigator.serviceWorker.register("./service-worker.js").then((r) => { document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => {}); }); }).catch(() => {});
+    if (document.readyState === "complete") dangKi(); else window.addEventListener("load", dangKi);
   }
 
   document.addEventListener("keydown", (ev) => {

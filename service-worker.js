@@ -1,5 +1,5 @@
 // Mỗi lần sửa tệp của app thì tăng số ở CACHE để máy của bé nhận bản mới.
-const CACHE = "sao-hoc-gioi-lop3-v8";
+const CACHE = "sao-hoc-gioi-lop3-v9";
 const FILES = ["./", "./index.html", "./styles.css", "./giao-dien.css", "./content.js", "./question-bank.js", "./extra-lop3.js", "./fun-corner.js", "./reading-library.js",
   "./hinh-ve.js", "./bieu-tuong.js", "./sua-cau-hoi.js", "./cau-hoi-toan.js", "./cau-hoi-tv.js", "./toan-loi-van.js", "./viet-doan.js", "./bai-hoc.js", "./so-do-tu-duy-data.js",
   "./tieng-anh-data.js", "./tieng-anh-truyen.js", "./tieng-anh-tu-dien.js", "./tieng-anh-chu-de.js", "./tieng-anh-kho.js", "./tieng-anh.js",
