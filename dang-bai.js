@@ -74,7 +74,8 @@
     may.speak(u);
   }
   window.addEventListener("online", () => { hong.clear(); if (may) timGiong(); }); window.addEventListener("offline", () => { if (may) timGiong(); });
-  if (may) { timGiong(); try { may.addEventListener("voiceschanged", timGiong); } catch (_e) { may.onvoiceschanged = timGiong; } }
+  let henGiong = 0; const doiGiong = () => { clearTimeout(henGiong); henGiong = setTimeout(timGiong, 400); }; // máy có thể báo đổi giọng dồn dập, chỉ xét một lần
+  if (may) { timGiong(); try { may.addEventListener("voiceschanged", doiGiong); } catch (_e) { may.onvoiceschanged = doiGiong; } }
   const sachChu = s => String(s).replace(/□/g, " mấy ").replace(/(\d)[\s\u00a0](?=\d{3}(\D|$))/g, "$1").replace(/×/g, " nhân ").replace(/(\d)\s*:\s*(\d)/g, "$1 chia $2").replace(/−/g, " trừ ").replace(/\+/g, " cộng ").replace(/=/g, " bằng ").replace(/</g, " bé hơn ").replace(/>/g, " lớn hơn ").replace(/cm²/g, " xăng ti mét vuông").replace(/\bcm\b/g, "xăng ti mét").replace(/\bmm\b/g, "mi li mét").replace(/\bdm\b/g, "đề xi mét").replace(/\bkm\b/g, "ki lô mét").replace(/\bkg\b/g, "ki lô gam").replace(/\bml\b/g, "mi li lít").replace(/(\d) m\b/g, "$1 mét").replace(/(\d) g\b/g, "$1 gam").replace(/°C/g, " độ xê").replace(/1\/(\d)/g, "một phần $1").replace(/[“”"↔→_]+/g, " ");
   const nhuong = () => { if (window.DocTruyen) window.DocTruyen.tam(); }; // đang kể truyện thì tạm dừng để đọc câu vừa bấm
   function doc(s) { if (!may || !giong) return; nhuong(); may.cancel(); noi(sachChu(s), false, .9); }

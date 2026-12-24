@@ -1,21 +1,49 @@
 // Mỗi lần sửa tệp của app thì tăng số ở CACHE để máy của bé nhận bản mới.
-const CACHE = "sao-hoc-gioi-lop3-v11";
+const CACHE = "sao-hoc-gioi-lop3-v12";
 const FILES = ["./", "./index.html", "./styles.css", "./giao-dien.css", "./content.js", "./question-bank.js", "./extra-lop3.js", "./fun-corner.js", "./reading-library.js",
   "./hinh-ve.js", "./bieu-tuong.js", "./sua-cau-hoi.js", "./cau-hoi-toan.js", "./cau-hoi-tv.js", "./toan-loi-van.js", "./viet-doan.js", "./bai-hoc.js", "./so-do-tu-duy-data.js",
   "./tieng-anh-data.js", "./tieng-anh-truyen.js", "./tieng-anh-tu-dien.js", "./tieng-anh-chu-de.js", "./tieng-anh-kho.js", "./tieng-anh.js",
-  "./dang-bai.js", "./doc-truyen.js", "./hoc-lieu.js", "./tro-choi.js", "./nhac-nen.js", "./trang-chu.js", "./am-thanh.js", "./app.js", "./dong-bo.js", "./manifest.webmanifest",
+  "./dang-bai.js", "./doc-truyen.js", "./hoc-lieu.js", "./tro-choi.js", "./nhac-nen.js", "./trang-chu.js", "./am-thanh.js", "./cap-nhat.js", "./app.js", "./dong-bo.js", "./manifest.webmanifest",
   "./assets/cherry-dung.webp", "./assets/berry-dung.webp", "./assets/cherry-mat.webp", "./assets/berry-mat.webp", "./assets/cherry.webp", "./assets/berry.webp",
   "./assets/correct.mp3", "./assets/wrong.mp3", "./assets/nhac-suy-nghi.mp3", "./assets/app-icon-192.png", "./assets/app-icon-512.png",
   ...["baloo-2", "nunito"].flatMap(f => ["latin", "latin-ext", "vietnamese"].map(b => `./assets/fonts/${f}-${b}-wght-normal.woff2`))];
 // Kho từ điển lớn (khoảng 13 MB) để riêng: tải ngầm sau khi app đã chạy, bản mới của app không phải tải lại.
 const DICT = "sao-hoc-gioi-tu-dien-1";
 const DICT_FILES = ["tu-1", "tu-2", "tu-3", ..."abcdefghijklmnopqrstuvwxyz".split("").map(c => `vi-du-${c}`)].map(n => `./tu-dien/${n}.js`);
-async function luuTuDien() { const c = await caches.open(DICT); for (const f of DICT_FILES) if (!(await c.match(f))) await c.add(new Request(f, { cache: "reload" })); }
-self.addEventListener("message", e => { if (e.data === "tai-tu-dien") e.waitUntil(luuTuDien().catch(() => {})); });
-self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" }))))); self.skipWaiting(); });
-self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("sao-hoc-gioi-") && k !== CACHE && k !== DICT).map(k => caches.delete(k))))); self.clients.claim(); });
+const nghi = ms => new Promise(xong => setTimeout(xong, ms));
+// Tải dần từng tệp từ điển còn thiếu, nghỉ giữa các tệp để máy không bị nặng.
+let dangTai = false, nhuong = false;
+async function luuTuDien() {
+  if (dangTai) return; dangTai = true;
+  try {
+    const c = await caches.open(DICT), co = new Set((await c.keys()).map(r => new URL(r.url).pathname.split("/").pop()));
+    for (const f of DICT_FILES) if (!nhuong && !co.has(f.split("/").pop())) { await c.add(new Request(f, { cache: "reload" })); await nghi(1500); }
+  } finally { dangTai = false; }
+}
+// Lưu app theo từng nhóm nhỏ. Thiếu một tệp là bỏ cả bản mới, máy vẫn chạy bản cũ đầy đủ.
+async function luuApp() {
+  const c = await caches.open(CACHE);
+  for (let i = 0; i < FILES.length; i += 6) await c.addAll(FILES.slice(i, i + 6).map(f => new Request(f, { cache: "reload" })));
+}
+self.addEventListener("install", e => e.waitUntil((async () => {
+  await luuApp();
+  // Bản mới đứng chờ, cap-nhat.js chọn lúc thay. Riêng máy còn bản cũ chưa có cap-nhat.js (đến v11) thì thay luôn một lần.
+  if ((await caches.keys()).some(k => { const m = /^sao-hoc-gioi-lop3-v(\d+)$/.exec(k); return m && Number(m[1]) <= 11; })) await self.skipWaiting();
+})()));
+self.addEventListener("message", e => {
+  if (e.data === "cap-nhat") self.skipWaiting();
+  if (e.data === "nhuong") nhuong = true; // có bản mới chờ thay thì ngừng tải từ điển, bản mới tải tiếp
+  if (e.data === "tai-tu-dien") e.waitUntil(luuTuDien().catch(() => {}));
+});
+self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("sao-hoc-gioi-") && k !== CACHE && k !== DICT).map(k => caches.delete(k))))));
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
-  const u = new URL(e.request.url); if (u.origin !== self.location.origin) return;
-  e.respondWith(caches.match(e.request).then(co => co || fetch(e.request).then(r => { if (r.status === 200) { const b = r.clone(); e.waitUntil(caches.open(u.pathname.includes("/tu-dien/") ? DICT : CACHE).then(c => c.put(e.request, b))); } return r; })));
+  const u = new URL(e.request.url); if (u.origin !== self.location.origin || u.pathname.endsWith("/service-worker.js")) return;
+  const trang = e.request.mode === "navigate" && /\/(index\.html)?$/.test(u.pathname), kho = u.pathname.includes("/tu-dien/") ? DICT : CACHE;
+  e.respondWith((async () => {
+    const c = await caches.open(kho), co = await c.match(trang ? "./index.html" : e.request); if (co) return co;
+    const r = await fetch(e.request);
+    if (r.status === 200) { const b = r.clone(); e.waitUntil(c.put(e.request, b).catch(() => {})); }
+    return r;
+  })());
 });

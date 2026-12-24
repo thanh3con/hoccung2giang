@@ -236,7 +236,7 @@
   const TEN_NGAN = { "m-numbers-1000": "Số đến 1 000", "m-tables": "Nhân, chia", "m-shapes": "Hình học", "m-multiply-divide": "Xưởng nhân chia", "m-measure": "Đo lường", "m-10000": "Số đến 10 000", "m-100000": "Số đến 100 000", "m-time-data": "Đồng hồ, tiền", "v-experiences": "Trải nghiệm", "v-school": "Cổng trường", "v-family": "Mái nhà", "v-community": "Cộng đồng", "v-nature": "Thiên nhiên", "v-life-lessons": "Bài học hay", "v-country": "Đất nước", "v-earth": "Trái Đất" };
   // Nhạc nền khi bé suy nghĩ (như app lớp 7); lựa chọn bật tắt lưu riêng trên máy này.
   let batNhac = true;
-  try { batNhac = localStorage.getItem("sao-hoc-gioi-lop3-nhac") !== "tat"; } catch { /* không lưu được thì mặc định bật */ }
+  if (window.CapNhat && window.CapNhat.nhe) batNhac = false; else try { batNhac = localStorage.getItem("sao-hoc-gioi-lop3-nhac") !== "tat"; } catch { /* không lưu được thì mặc định bật */ }
   const nhac = window.NhacNen.create({
     isOn: () => batNhac && store.soundEnabled,
     toggle: () => {
@@ -423,6 +423,7 @@
     const canvas = document.getElementById("confettiCanvas");
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
+    canvas.style.display = "block";
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
     const colors = ["#ff5c8d", "#6c63ff", "#facc15", "#10b981", "#0ea5e9", "#f97316"];
@@ -453,7 +454,7 @@
       });
       frame += 1;
       if (frame < 95) requestAnimationFrame(tick);
-      else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      else { canvas.width = canvas.height = 1; canvas.style.display = "none"; } // trả bộ nhớ cho máy
     }
     requestAnimationFrame(tick);
   }
@@ -3234,13 +3235,8 @@
     installButton.hidden = true;
   }
   if ("serviceWorker" in navigator && location.protocol !== "file:" && !window.claude) {
-    // Có bản mới thì tự nạp lại ngay, trừ khi bé đang làm bài, đang chơi hoặc đang viết.
-    const daCo = Boolean(navigator.serviceWorker.controller);
-    let choNap = false;
-    const napLai = () => { if (choNap && !RUNS[screen] && screen !== "game" && screen !== "vietvan" && !(window.speechSynthesis && window.speechSynthesis.speaking)) location.reload(); };
-    navigator.serviceWorker.addEventListener("controllerchange", () => { if (daCo && !choNap) { choNap = true; napLai(); setInterval(napLai, 5000); } });
-    const dangKi = () => navigator.serviceWorker.register("./service-worker.js").then((r) => { document.addEventListener("visibilitychange", () => { if (!document.hidden) r.update().catch(() => {}); }); }).catch(() => {});
-    if (document.readyState === "complete") dangKi(); else window.addEventListener("load", dangKi);
+    // Tự cập nhật bản cài trên máy: xem cap-nhat.js.
+    window.CapNhat.chay({ man: () => screen, ranh: () => screen === "home" });
   }
 
   document.addEventListener("keydown", (ev) => {
