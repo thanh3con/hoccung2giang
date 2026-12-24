@@ -55,15 +55,34 @@
   window.DangBai = { html, xong, dung, bam, phim, traLoi };
 
   /* ---------- Đọc to ---------- */
-  const may = window.speechSynthesis; let giong = null, giongAnh = null, luot = 0;
-  const timGiong = () => { try { const ds = may.getVoices(); giong = ds.find(v => /^vi/i.test(v.lang)) || null; giongAnh = ds.find(v => /en[-_]GB/i.test(v.lang)) || ds.find(v => /en[-_]US/i.test(v.lang)) || ds.find(v => /^en/i.test(v.lang)) || null; document.body.classList.toggle("co-giong", !!giong); document.body.classList.toggle("co-giong-anh", !!giongAnh); } catch (_e) { giong = null; } };
+  /* Chọn giọng đọc: luôn ưu tiên giọng nữ. Mỗi máy có bộ giọng riêng và trình duyệt không cho biết nam hay nữ, nên nhận theo tên.
+     Máy chỉ có giọng nam (Windows có sẵn "Microsoft An") thì nâng cao độ cho nhẹ và trong hơn. */
+  const NU = /hoai\s?my|\blinh\b|google (us english|tiếng việt)|female|\bnữ\b|vi-vn-x-(gft|vic|vie)|zira|hazel|susan|heera|catherine|\b(jenny|aria|ana|michelle|sonia|libby|maisie|natasha|clara|emily|emma|ava|nancy|sara|amber|ashley|cora|elizabeth|monica|jane|phoebe|hollie|bella|abbi|olivia|annette|carly|freya|joanne|kim|tina|molly|leah|luna|rosa|yan|neerja|samantha|karen|moira|tessa|serena|kate|fiona|victoria|allison|martha|nicky|veena|stephanie|zoe|joelle|noelle|susan|flo|sandy|shelley|isha)\b/i;
+  const NAM = /microsoft an\b|nam\s?minh|\bmale\b|\bnam\b|vi-vn-x-(vid|vif)|\b(david|mark|george|james|guy|ryan|thomas|daniel|alex|fred|oliver|arthur|aaron|gordon|rishi|ravi|sean|liam|william|christopher|eric|roger|steffan|brian|andrew|davis|jason|tony|brandon|jacob|connor|luke|mitchell|prabhat|wayne|sam|evan|nathan|tom|lee|malcolm|eddy|reed|rocko|grandpa|ralph|albert|junior|jamie)\b/i;
+  const LA = /\b(bad news|good news|bahh|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|deranged|hysterical|kathy|grandma)\b/i;
+  const may = window.speechSynthesis, hong = new Set(); let giong = null, giongAnh = null;
+  const gioi = v => /female/i.test(v.name) ? "nu" : NAM.test(v.name) ? "nam" : NU.test(v.name) ? "nu" : "";
+  const diem = v => (gioi(v) === "nu" ? 100 : gioi(v) === "nam" ? -100 : 0) + (LA.test(v.name) ? -150 : 0) + (/natural|premium|enhanced|neural/i.test(v.name) ? 20 : 0) + (/google/i.test(v.name) ? 8 : 0) + (/^en[-_]GB/i.test(v.lang) ? 6 : /^en[-_]US/i.test(v.lang) ? 5 : 0) + (!navigator.onLine && v.localService === false ? -400 : 0);
+  const tot = (ds, r) => ds.filter(v => r.test(v.lang) && !hong.has(v.name)).sort((a, b) => diem(b) - diem(a))[0] || null;
+  const timGiong = () => { try { const ds = [...may.getVoices()]; giong = tot(ds, /^vi/i); giongAnh = tot(ds, /^en/i); document.body.classList.toggle("co-giong", !!giong); document.body.classList.toggle("co-giong-anh", !!giongAnh); } catch (_e) { giong = null; } };
+  // Đọc một câu. Giọng tải từ mạng bị lỗi thì bỏ giọng đó và đọc lại bằng giọng có sẵn trên máy.
+  function noi(chu, anh, tocDo, xong) {
+    const v = anh ? giongAnh : giong; if (!v) { if (xong) xong(); return; }
+    const u = new SpeechSynthesisUtterance(chu); u.voice = v; u.lang = v.lang; u.rate = tocDo; u.pitch = gioi(v) === "nam" ? 1.6 : 1;
+    u.onend = () => { if (xong) xong(); };
+    u.onerror = e => { if (v.localService === false && /^(network|synthesis-failed|synthesis-unavailable|voice-unavailable|language-unavailable)$/.test(e && e.error)) { hong.add(v.name); timGiong(); noi(chu, anh, tocDo, xong); } else if (xong) xong(); };
+    may.speak(u);
+  }
+  window.addEventListener("online", () => { hong.clear(); if (may) timGiong(); }); window.addEventListener("offline", () => { if (may) timGiong(); });
   if (may) { timGiong(); try { may.addEventListener("voiceschanged", timGiong); } catch (_e) { may.onvoiceschanged = timGiong; } }
   const sachChu = s => String(s).replace(/□/g, " mấy ").replace(/(\d)[\s\u00a0](?=\d{3}(\D|$))/g, "$1").replace(/×/g, " nhân ").replace(/(\d)\s*:\s*(\d)/g, "$1 chia $2").replace(/−/g, " trừ ").replace(/\+/g, " cộng ").replace(/=/g, " bằng ").replace(/</g, " bé hơn ").replace(/>/g, " lớn hơn ").replace(/cm²/g, " xăng ti mét vuông").replace(/\bcm\b/g, "xăng ti mét").replace(/\bmm\b/g, "mi li mét").replace(/\bdm\b/g, "đề xi mét").replace(/\bkm\b/g, "ki lô mét").replace(/\bkg\b/g, "ki lô gam").replace(/\bml\b/g, "mi li lít").replace(/(\d) m\b/g, "$1 mét").replace(/(\d) g\b/g, "$1 gam").replace(/°C/g, " độ xê").replace(/1\/(\d)/g, "một phần $1").replace(/[“”"↔→_]+/g, " ");
-  function doc(s) { if (!may || !giong) return; may.cancel(); const u = new SpeechSynthesisUtterance(sachChu(s)); u.voice = giong; u.lang = giong.lang; u.rate = .9; may.speak(u); return u; }
+  const nhuong = () => { if (window.DocTruyen) window.DocTruyen.tam(); }; // đang kể truyện thì tạm dừng để đọc câu vừa bấm
+  function doc(s) { if (!may || !giong) return; nhuong(); may.cancel(); noi(sachChu(s), false, .9); }
   const chuAnh = s => String(s).replace(/\p{Extended_Pictographic}|\uFE0F|\u200d/gu, "").replace(/\([^)]*\)/g, "").replace(/___/g, " ").replace(/[“”"]/g, "").trim();
-  function docAnh(s, cham, xong) { if (!may || !giongAnh) { if (xong) xong(); return; } if (!xong) { luot += 1; } may.cancel(); const u = new SpeechSynthesisUtterance(chuAnh(s)); u.voice = giongAnh; u.lang = giongAnh.lang; u.rate = cham ? .55 : .85; if (xong) { u.onend = xong; u.onerror = xong; } may.speak(u); }
-  // Đọc lần lượt nhiều câu, tô sáng câu đang đọc.
-  function docNhieu(cau, o = []) { luot += 1; const ma = luot; let i = 0; const buoc = () => { o.forEach(x => x.classList.remove("dang-doc")); if (ma !== luot || i >= cau.length) return; const x = o[i]; if (x && x.isConnected) { x.classList.add("dang-doc"); x.scrollIntoView({ block: "nearest", behavior: "smooth" }); } docAnh(cau[i++], false, () => setTimeout(buoc, 350)); }; if (giongAnh) buoc(); }
-  window.DocTo = { doc, docAnh, docNhieu, coAnh: () => !!giongAnh, dung: () => { luot += 1; if (may) may.cancel(); }, nut: (s, nhan = "Nghe đọc") => `<button type="button" class="nut-doc" data-doc="${esc(s)}">${window.BieuTuong.ve("loa")}<span>${esc(nhan)}</span></button>` };
-  document.addEventListener("click", e => { const b = e.target.closest("[data-doc]"); if (b) doc(b.dataset.doc); });
+  function docAnh(s, cham) { if (!may || !giongAnh) return; nhuong(); may.cancel(); noi(chuAnh(s), true, cham ? .55 : .85); }
+  window.DocTo = { giong: () => [giong, giongAnh].map(v => v && { ten: v.name, gioi: gioi(v) }), doc, docAnh, coAnh: () => !!giongAnh, dung: () => { if (window.DocTruyen) window.DocTruyen.dung(); if (may) may.cancel(); },
+    // Phần dùng chung cho doc-truyen.js
+    giongCho: ngu => ngu === "en" ? giongAnh : giong, laNam: v => gioi(v) === "nam", boGiong: v => { hong.add(v.name); timGiong(); }, lamSach: (s, ngu) => ngu === "en" ? chuAnh(s) : sachChu(s).replace(/\p{Extended_Pictographic}|\uFE0F|\u200d/gu, ""),
+    nut: (s, nhan = "Nghe đọc") => `<button type="button" class="nut-doc" data-doc="${esc(s)}">${window.BieuTuong.ve("loa")}<span>${esc(nhan)}</span></button>` };
+  document.addEventListener("click", e => { const b = e.target.closest("[data-doc]"); if (b) { window.SaoApp.tatTieng(); doc(b.dataset.doc); } });
 })();

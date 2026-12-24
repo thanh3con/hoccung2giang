@@ -16,6 +16,9 @@ window.NhacNen = (() => {
     let blocked = false; // trình duyệt chặn tiếng vì em chưa chạm màn hình
     let watcher = 0;
     let fader = 0;
+    // Lấy sẵn tệp nhạc vào bộ nhớ: Safari trên iPhone, iPad hay từ chối phát thẳng tệp đã lưu ngoại tuyến.
+    let src = SRC;
+    if (location.protocol !== "file:") fetch(SRC).then(r => r.ok ? r.blob() : null).then(b => { if (b) src = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); }).catch(() => {});
 
     // Nhường tiếng khi app đang đọc Tiếng Anh, khi app bị ẩn hoặc máy tạm khóa.
     const shouldPlay = () => thinking && isOn() && !blocked && !document.hidden && !synth?.speaking && !synth?.pending;
@@ -31,7 +34,7 @@ window.NhacNen = (() => {
       }, 40);
     }
     function play() {
-      if (!audio) { audio = new Audio(SRC); audio.loop = true; }
+      if (!audio) { audio = new Audio(src); audio.loop = true; }
       playing = true;
       fadeIn();
       audio.play()?.catch(error => { if (error.name === "NotAllowedError") { blocked = true; pause(); } });

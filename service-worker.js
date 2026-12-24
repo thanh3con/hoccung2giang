@@ -1,9 +1,9 @@
 // Mỗi lần sửa tệp của app thì tăng số ở CACHE để máy của bé nhận bản mới.
-const CACHE = "sao-hoc-gioi-lop3-v6";
+const CACHE = "sao-hoc-gioi-lop3-v8";
 const FILES = ["./", "./index.html", "./styles.css", "./giao-dien.css", "./content.js", "./question-bank.js", "./extra-lop3.js", "./fun-corner.js", "./reading-library.js",
   "./hinh-ve.js", "./bieu-tuong.js", "./sua-cau-hoi.js", "./cau-hoi-toan.js", "./cau-hoi-tv.js", "./toan-loi-van.js", "./viet-doan.js", "./bai-hoc.js", "./so-do-tu-duy-data.js",
   "./tieng-anh-data.js", "./tieng-anh-truyen.js", "./tieng-anh-tu-dien.js", "./tieng-anh-chu-de.js", "./tieng-anh-kho.js", "./tieng-anh.js",
-  "./dang-bai.js", "./hoc-lieu.js", "./tro-choi.js", "./nhac-nen.js", "./trang-chu.js", "./app.js", "./dong-bo.js", "./manifest.webmanifest",
+  "./dang-bai.js", "./doc-truyen.js", "./hoc-lieu.js", "./tro-choi.js", "./nhac-nen.js", "./trang-chu.js", "./am-thanh.js", "./app.js", "./dong-bo.js", "./manifest.webmanifest",
   "./assets/cherry-dung.webp", "./assets/berry-dung.webp", "./assets/cherry-mat.webp", "./assets/berry-mat.webp", "./assets/cherry.webp", "./assets/berry.webp",
   "./assets/correct.mp3", "./assets/wrong.mp3", "./assets/nhac-suy-nghi.mp3", "./assets/app-icon-192.png", "./assets/app-icon-512.png",
   ...["baloo-2", "nunito"].flatMap(f => ["latin", "latin-ext", "vietnamese"].map(b => `./assets/fonts/${f}-${b}-wght-normal.woff2`))];

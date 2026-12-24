@@ -361,6 +361,9 @@
   voiceCorrect.preload = "auto";
   voiceWrong.preload = "auto";
 
+  // Sang câu mới hoặc bấm nghe đọc thì ngừng tiếng đúng sai còn đang phát.
+  function tatTieng() { [voiceCorrect, voiceWrong].forEach((a) => { if (!a.paused) a.pause(); }); }
+
   function playVoice(kind) {
     if (!store.soundEnabled) return;
     if (kind === "correct" || kind === "wrong") {
@@ -2164,6 +2167,7 @@
             <h3>${esc(fb.title)}</h3>
             <p style="margin:0;font-size:15px;">${formatBoldLead(fb.body)}</p>
             <div class="story-takeaway">🌟 ${formatBoldLead(fb.moral)}</div>
+            ${window.DocTruyen.tao("nn-" + funData.fables.indexOf(fb), { ngu: "vi", ten: fb.title, doan: [fb.body], ket: fb.moral }, true)}
           </article>
         `).join("")}</div>`;
     } else if (funTab === "folk") {
@@ -2187,6 +2191,7 @@
             <h3>${esc(st.title)}</h3>
             <p style="margin:0;font-size:15px;">${formatBoldLead(st.body)}</p>
             <div class="story-takeaway">💡 ${formatBoldLead(st.takeaway)}</div>
+            ${window.DocTruyen.tao("tv-" + funData.stories.indexOf(st), { ngu: "vi", ten: st.title, doan: [st.body, st.takeaway] }, true)}
           </article>
         `).join("")}</div>`;
     } else {
@@ -2234,10 +2239,11 @@
           <article class="story-reader-card">
             <span class="story-cat-pill ${st.category}">${st.category === "cotich" ? "🧚 Cổ tích Việt Nam" : "🎭 Truyện Trạng Quỳnh"}</span>
             <h1>${esc(st.title)}</h1>
+            ${window.DocTruyen.tao(st.id, { ngu: "vi", ten: st.title, doan: st.paragraphs, ket: st.moral })}
             <div class="story-reader-body">
-              ${st.paragraphs.map((p) => `<p>${formatBoldLead(p)}</p>`).join("")}
+              ${st.paragraphs.map((_, i) => `<p>${window.DocTruyen.chu(st.id, i)}</p>`).join("")}
             </div>
-            <div class="story-takeaway" style="margin-top:18px;font-size:15px;">🌟 <strong>Bài học ý nghĩa:</strong> ${esc(st.moral)}</div>
+            <div class="story-takeaway" style="margin-top:18px;font-size:15px;">🌟 <strong>Bài học ý nghĩa:</strong> ${window.DocTruyen.chu(st.id, st.paragraphs.length)}</div>
             <div class="story-reader-nav">
               ${prev ? `<button type="button" class="btn-secondary" data-open-story="${prev.id}">← ${esc(prev.title)}</button>` : `<span></span>`}
               ${next ? `<button type="button" class="btn-primary" data-open-story="${next.id}">${esc(next.title)} →</button>` : `<button type="button" class="btn-primary" data-close-story="1">Về tủ truyện 📖</button>`}
@@ -2751,6 +2757,7 @@
     else appView.innerHTML = homeTemplate();
     window.TrangChu.trangTri(appView, screen);
     window.HocLieu.sau(appView);
+    window.DocTruyen.sau();
     if (window.TiengAnh) window.TiengAnh.dongPop();
     // Chỉ cuộn lên đầu khi sang màn mới hoặc câu mới, không cuộn mỗi lần chọn đáp án.
     const r = RUNS[screen] && RUNS[screen]();
@@ -2758,13 +2765,14 @@
     if (!giuCho && man !== manTruoc) { window.scrollTo({ top: 0, behavior: "auto" }); window.DocTo.dung(); }
     const dangHoi = r && !r.finished && !r.checked && r.questions[r.index];
     nhac.update(Boolean(dangHoi) && !dangHoi.nghe, dangHoi ? dangHoi.id : "");
+    if (man !== manTruoc) tatTieng();
     if (man !== manTruoc && r && !r.finished && r.questions[r.index] && r.questions[r.index].nghe) window.DocTo.docAnh(r.questions[r.index].nghe);
     manTruoc = man;
   }
 
   // Cổng để các tệp hoc-lieu.js, dong-bo.js dùng chung hồ sơ và hiệu ứng.
   window.SaoApp = {
-    hoSo: currentProfile, mon: () => monHome, xongTro: finishMiniGame, xao: shuffled, nhanVat: currentChar, luu: saveState, ve: render, bao: showToast, phaoHoa: launchConfetti,
+    hoSo: currentProfile, mon: () => monHome, xongTro: finishMiniGame, tatTieng, xao: shuffled, nhanVat: currentChar, luu: saveState, ve: render, bao: showToast, phaoHoa: launchConfetti,
     am: (k) => (k === "tick" ? playSynth("correct") : playVoice(k)),
     den: (t, giuCho) => navigateSafely(() => { screen = t; if (!giuCho) manTruoc = ""; render(giuCho); }),
     congSao: (n, loi) => { currentProfile().stars += n; saveState(); playVoice("reward"); showToast(`${loi} Thêm ${n} sao.`); },

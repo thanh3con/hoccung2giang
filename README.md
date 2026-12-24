@@ -19,6 +19,8 @@ App học lớp 3 của Cherry và Berry: Toán, Tiếng Việt (SGK bộ Kết 
 | `dang-bai.js`, `hoc-lieu.js`, `trang-chu.js`, `tieng-anh.js`, `app.js` | Phần chạy của app |
 | `tro-choi.js` | Thật hay bịa, Thám tử bắt lỗi, Xếp chữ bí mật |
 | `nhac-nen.js` | Nhạc nền khi suy nghĩ, bật tắt ở trang làm bài |
+| `doc-truyen.js` | Kể truyện liền mạch, đổi giọng theo nhân vật |
+| `am-thanh.js` | Tiếng trả lời đúng, sai lấy từ thư mục `âm thanh`, gắn sẵn trong app |
 | `giao-dien.css` | Giao diện mới, nạp sau `styles.css` |
 | `dong-bo.js` | Lưu tiến độ chung, chỉ dùng ở bản đăng trên Claude |
 

@@ -108,7 +108,7 @@ v|Chúng em xếp hàng {ngay} ngắn, nghiêm {chang}.|trang|Nghiêm trang vi�
     const a = window.SaoApp, q = g.questions[g.index], v = Number(n.dataset.v), l = n.dataset.tc, xong = ok => { if (ok) g.score += 1; a.am(ok ? "correct" : "wrong"); };
     if (l === "fact") { g.chon = v === 1; xong(g.chon === q.that); }
     else if (l === "tu") { g.chon = v; xong(v === q.sai); }
-    else if (l === "chu") { g.dung.push(v); if (g.dung.length === q.chu.length && g.dung.map(i => q.chu[i]).join("") === q.tu) { g.chon = true; xong(true); window.DocTo.docAnh(q.tu); } }
+    else if (l === "chu") { g.dung.push(v); if (g.dung.length === q.chu.length && g.dung.map(i => q.chu[i]).join("") === q.tu) { g.chon = true; xong(true); setTimeout(() => { if (g.questions[g.index] === q) window.DocTo.docAnh(q.tu); }, 1100); } }
     else if (l === "xoa") g.dung.pop();
     else if (l === "goi") g.goi = true;
     else if (l === "xem") { g.chon = false; g.dung = []; let con = q.chu.map((c, i) => [c, i]); q.tu.split("").forEach(c => { const k = con.findIndex(x => x[0] === c); g.dung.push(con[k][1]); con.splice(k, 1); }); window.DocTo.docAnh(q.tu); }
