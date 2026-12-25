@@ -195,7 +195,5 @@
   document.addEventListener("input", e => { if (e.target.id !== "tdTim") return; st.q = e.target.value; st.chon = null; clearTimeout(hen); hen = setTimeout(() => { veKq(); if (st.q.trim().length > 2 && KHO && !KHO.ready && !khoTT && !muc.has(khoa(st.q)) && !timTu(st.q).ra.length) { moKho(veKq); veKq(); } }, 180); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") dongPop(); });
   function moUnit(id) { st.trang = "unit"; st.unit = id; st.tab = "tu"; st.the = null; st.che = false; }
-  // Bản cài trên máy: tải ngầm kho từ điển để dùng được khi không có mạng.
-  if (!window.claude && navigator.serviceWorker) setTimeout(() => { const sw = navigator.serviceWorker.controller; if (sw) sw.postMessage("tai-tu-dien"); }, 8000);
-  window.TiengAnh = { trang: () => TR[st.trang](), moUnit, veDau: () => { st.trang = "chinh"; }, moTuDien: () => { st.trang = "tu-dien"; st.q = ""; st.chon = null; st.chuDe = null; }, tra, dongPop, soCau: () => window.GRADE3_COURSES.english.modules.reduce((s, m) => s + m.questions.length, 0) };
+  window.TiengAnh = { trang: () => TR[st.trang](), moUnit, veDau: () => { st.trang = "chinh"; }, moTuDien: () => { if (window.CapNhat) window.CapNhat.taiTuDien(); st.trang = "tu-dien"; st.q = ""; st.chon = null; st.chuDe = null; }, tra, dongPop, soCau: () => window.GRADE3_COURSES.english.modules.reduce((s, m) => s + m.questions.length, 0) };
 })();

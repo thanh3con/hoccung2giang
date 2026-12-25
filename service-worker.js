@@ -1,10 +1,10 @@
 // Mỗi lần sửa tệp của app thì tăng số ở CACHE để máy của bé nhận bản mới.
-const CACHE = "sao-hoc-gioi-lop3-v12";
+const CACHE = "sao-hoc-gioi-lop3-v13";
 const FILES = ["./", "./index.html", "./styles.css", "./giao-dien.css", "./content.js", "./question-bank.js", "./extra-lop3.js", "./fun-corner.js", "./reading-library.js",
   "./hinh-ve.js", "./bieu-tuong.js", "./sua-cau-hoi.js", "./cau-hoi-toan.js", "./cau-hoi-tv.js", "./toan-loi-van.js", "./viet-doan.js", "./bai-hoc.js", "./so-do-tu-duy-data.js",
   "./tieng-anh-data.js", "./tieng-anh-truyen.js", "./tieng-anh-tu-dien.js", "./tieng-anh-chu-de.js", "./tieng-anh-kho.js", "./tieng-anh.js",
   "./dang-bai.js", "./doc-truyen.js", "./hoc-lieu.js", "./tro-choi.js", "./nhac-nen.js", "./trang-chu.js", "./am-thanh.js", "./cap-nhat.js", "./app.js", "./dong-bo.js", "./manifest.webmanifest",
-  "./assets/cherry-dung.webp", "./assets/berry-dung.webp", "./assets/cherry-mat.webp", "./assets/berry-mat.webp", "./assets/cherry.webp", "./assets/berry.webp",
+  "./assets/cherry-dung.webp", "./assets/berry-dung.webp", "./assets/cherry-mat.webp", "./assets/berry-mat.webp", "./assets/cherry.webp", "./assets/berry.webp", "./assets/nen-hoa.png",
   "./assets/correct.mp3", "./assets/wrong.mp3", "./assets/nhac-suy-nghi.mp3", "./assets/app-icon-192.png", "./assets/app-icon-512.png",
   ...["baloo-2", "nunito"].flatMap(f => ["latin", "latin-ext", "vietnamese"].map(b => `./assets/fonts/${f}-${b}-wght-normal.woff2`))];
 // Kho từ điển lớn (khoảng 13 MB) để riêng: tải ngầm sau khi app đã chạy, bản mới của app không phải tải lại.
@@ -22,13 +22,15 @@ async function luuTuDien() {
 }
 // Lưu app theo từng nhóm nhỏ. Thiếu một tệp là bỏ cả bản mới, máy vẫn chạy bản cũ đầy đủ.
 async function luuApp() {
-  const c = await caches.open(CACHE);
-  for (let i = 0; i < FILES.length; i += 6) await c.addAll(FILES.slice(i, i + 6).map(f => new Request(f, { cache: "reload" })));
+  const c = await caches.open(CACHE), co = new Set((await c.keys()).map(r => r.url));
+  // Lần trước tải dở (app bị đóng giữa chừng) thì tải tiếp phần còn thiếu.
+  const thieu = FILES.filter(f => !co.has(new URL(f, self.location.href).href));
+  for (let i = 0; i < thieu.length; i += 3) await c.addAll(thieu.slice(i, i + 3).map(f => new Request(f, { cache: "reload" })));
 }
 self.addEventListener("install", e => e.waitUntil((async () => {
   await luuApp();
-  // Bản mới đứng chờ, cap-nhat.js chọn lúc thay. Riêng máy còn bản cũ chưa có cap-nhat.js (đến v11) thì thay luôn một lần.
-  if ((await caches.keys()).some(k => { const m = /^sao-hoc-gioi-lop3-v(\d+)$/.exec(k); return m && Number(m[1]) <= 11; })) await self.skipWaiting();
+  // Bản mới đứng chờ, cap-nhat.js chọn lúc thay. Riêng máy còn bản cũ hay bị tắt đột ngột (đến v12) thì thay luôn một lần.
+  if ((await caches.keys()).some(k => { const m = /^sao-hoc-gioi-lop3-v(\d+)$/.exec(k); return m && Number(m[1]) <= 12; })) await self.skipWaiting();
 })()));
 self.addEventListener("message", e => {
   if (e.data === "cap-nhat") self.skipWaiting();

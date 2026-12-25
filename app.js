@@ -356,22 +356,20 @@
     }
     return kind === "correct" ? "./assets/correct.mp3" : "./assets/wrong.mp3";
   }
-  const voiceCorrect = new Audio(getAudioSrc("correct"));
-  const voiceWrong = new Audio(getAudioSrc("wrong"));
-  voiceCorrect.preload = "auto";
-  voiceWrong.preload = "auto";
+  // Tạo trình phát khi cần lần đầu, để lúc mở app máy nhẹ.
+  const tiengTra = {};
+  const layTieng = (k) => { if (!tiengTra[k]) { tiengTra[k] = new Audio(getAudioSrc(k)); tiengTra[k].preload = "auto"; } return tiengTra[k]; };
 
   // Sang câu mới hoặc bấm nghe đọc thì ngừng tiếng đúng sai còn đang phát.
-  function tatTieng() { [voiceCorrect, voiceWrong].forEach((a) => { if (!a.paused) a.pause(); }); }
+  function tatTieng() { Object.values(tiengTra).forEach((a) => { if (!a.paused) a.pause(); }); }
 
   function playVoice(kind) {
     if (!store.soundEnabled) return;
     if (kind === "correct" || kind === "wrong") {
       try {
-        const clip = kind === "correct" ? voiceCorrect : voiceWrong;
-        const other = kind === "correct" ? voiceWrong : voiceCorrect;
-        other.pause();
-        other.currentTime = 0;
+        const clip = layTieng(kind);
+        const other = tiengTra[kind === "correct" ? "wrong" : "correct"];
+        if (other) { other.pause(); other.currentTime = 0; }
         clip.currentTime = 0;
         const p = clip.play();
         if (p && typeof p.catch === "function") {

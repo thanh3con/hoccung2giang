@@ -18,7 +18,8 @@ window.NhacNen = (() => {
     let fader = 0;
     // Lấy sẵn tệp nhạc vào bộ nhớ: Safari trên iPhone, iPad hay từ chối phát thẳng tệp đã lưu ngoại tuyến.
     let src = SRC;
-    if (location.protocol !== "file:") fetch(SRC).then(r => r.ok ? r.blob() : null).then(b => { if (b) src = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); }).catch(() => {});
+    let daLay = false;
+    const laySan = () => { if (daLay || location.protocol === "file:") return; daLay = true; fetch(SRC).then(r => r.ok ? r.blob() : null).then(b => { if (b) src = URL.createObjectURL(new Blob([b], { type: "audio/mpeg" })); }).catch(() => {}); };
 
     // Nhường tiếng khi app đang đọc Tiếng Anh, khi app bị ẩn hoặc máy tạm khóa.
     const shouldPlay = () => thinking && isOn() && !blocked && !document.hidden && !synth?.speaking && !synth?.pending;
@@ -52,6 +53,7 @@ window.NhacNen = (() => {
 
     function update(isThinking, key = "") {
       thinking = isThinking;
+      if (isThinking && isOn()) laySan();
       // Câu mới thì nhạc bắt đầu lại từ đầu; chọn lại đáp án hay mở gợi ý thì nhạc chạy tiếp.
       if (isThinking && key !== questionKey && !playing && audio) audio.currentTime = 0;
       questionKey = key;

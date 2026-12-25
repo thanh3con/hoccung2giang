@@ -64,26 +64,34 @@
   const gioi = v => /female/i.test(v.name) ? "nu" : NAM.test(v.name) ? "nam" : NU.test(v.name) ? "nu" : "";
   const diem = v => (gioi(v) === "nu" ? 100 : gioi(v) === "nam" ? -100 : 0) + (LA.test(v.name) ? -150 : 0) + (/natural|premium|enhanced|neural/i.test(v.name) ? 20 : 0) + (/google/i.test(v.name) ? 8 : 0) + (/^en[-_]GB/i.test(v.lang) ? 6 : /^en[-_]US/i.test(v.lang) ? 5 : 0) + (!navigator.onLine && v.localService === false ? -400 : 0);
   const tot = (ds, r) => ds.filter(v => r.test(v.lang) && !hong.has(v.name)).sort((a, b) => diem(b) - diem(a))[0] || null;
-  const timGiong = () => { try { const ds = [...may.getVoices()]; giong = tot(ds, /^vi/i); giongAnh = tot(ds, /^en/i); document.body.classList.toggle("co-giong", !!giong); document.body.classList.toggle("co-giong-anh", !!giongAnh); } catch (_e) { giong = null; } };
+  /* Trên iPad, iPhone: hỏi danh sách giọng làm Safari báo "giọng thay đổi", nghe báo mà hỏi lại thì dễ thành vòng lặp làm máy tắt app.
+     Vì vậy máy Apple chỉ hỏi sau lần bấm nghe đầu tiên, lần đó đọc bằng giọng mặc định của máy; mọi máy chỉ hỏi lại vài lần. */
+  const TAO = /iP(ad|hone|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const MAC_DINH = { vi: { name: "", lang: "vi-VN", localService: true, macDinh: true }, en: { name: "", lang: "en-US", localService: true, macDinh: true } };
+  const giongVi = () => giong || (TAO && may ? MAC_DINH.vi : null), giongEn = () => giongAnh || (TAO && may ? MAC_DINH.en : null);
+  const moc = t => window.CapNhat && window.CapNhat.moc && window.CapNhat.moc(t);
+  const timGiong = () => { try { moc("hỏi giọng"); const ds = [...may.getVoices()]; giong = tot(ds, /^vi/i); giongAnh = tot(ds, /^en/i); document.body.classList.toggle("co-giong", !!giongVi()); document.body.classList.toggle("co-giong-anh", !!giongEn()); } catch (_e) { giong = null; } };
   // Đọc một câu. Giọng tải từ mạng bị lỗi thì bỏ giọng đó và đọc lại bằng giọng có sẵn trên máy.
   function noi(chu, anh, tocDo, xong) {
-    const v = anh ? giongAnh : giong; if (!v) { if (xong) xong(); return; }
-    const u = new SpeechSynthesisUtterance(chu); u.voice = v; u.lang = v.lang; u.rate = tocDo; u.pitch = gioi(v) === "nam" ? 1.6 : 1;
+    const v = anh ? giongEn() : giongVi(); if (!v) { if (xong) xong(); return; }
+    const u = new SpeechSynthesisUtterance(chu); if (!v.macDinh) u.voice = v; u.lang = v.lang; u.rate = tocDo; u.pitch = gioi(v) === "nam" ? 1.6 : 1;
     u.onend = () => { if (xong) xong(); };
     u.onerror = e => { if (v.localService === false && /^(network|synthesis-failed|synthesis-unavailable|voice-unavailable|language-unavailable)$/.test(e && e.error)) { hong.add(v.name); timGiong(); noi(chu, anh, tocDo, xong); } else if (xong) xong(); };
-    may.speak(u);
+    may.speak(u); batGiong();
   }
-  window.addEventListener("online", () => { hong.clear(); if (may) timGiong(); }); window.addEventListener("offline", () => { if (may) timGiong(); });
-  let henGiong = 0; const doiGiong = () => { clearTimeout(henGiong); henGiong = setTimeout(timGiong, 400); }; // máy có thể báo đổi giọng dồn dập, chỉ xét một lần
-  if (may) { timGiong(); try { may.addEventListener("voiceschanged", doiGiong); } catch (_e) { may.onvoiceschanged = doiGiong; } }
+  if (!TAO) { window.addEventListener("online", () => { hong.clear(); if (may) timGiong(); }); window.addEventListener("offline", () => { if (may) timGiong(); }); }
+  let henGiong = 0, soLan = 0, daBat = false;
+  const doiGiong = () => { moc("báo đổi giọng"); if (soLan >= (TAO ? 2 : 5)) return; clearTimeout(henGiong); henGiong = setTimeout(() => { soLan += 1; timGiong(); }, 500); };
+  function batGiong() { if (daBat || !may) return; daBat = true; const lam = () => { try { may.addEventListener("voiceschanged", doiGiong); } catch (_e) { may.onvoiceschanged = doiGiong; } timGiong(); }; if (TAO) setTimeout(lam, 1200); else lam(); }
+  if (TAO && may) document.body.classList.add("co-giong", "co-giong-anh"); else batGiong();
   const sachChu = s => String(s).replace(/□/g, " mấy ").replace(/(\d)[\s\u00a0](?=\d{3}(\D|$))/g, "$1").replace(/×/g, " nhân ").replace(/(\d)\s*:\s*(\d)/g, "$1 chia $2").replace(/−/g, " trừ ").replace(/\+/g, " cộng ").replace(/=/g, " bằng ").replace(/</g, " bé hơn ").replace(/>/g, " lớn hơn ").replace(/cm²/g, " xăng ti mét vuông").replace(/\bcm\b/g, "xăng ti mét").replace(/\bmm\b/g, "mi li mét").replace(/\bdm\b/g, "đề xi mét").replace(/\bkm\b/g, "ki lô mét").replace(/\bkg\b/g, "ki lô gam").replace(/\bml\b/g, "mi li lít").replace(/(\d) m\b/g, "$1 mét").replace(/(\d) g\b/g, "$1 gam").replace(/°C/g, " độ xê").replace(/1\/(\d)/g, "một phần $1").replace(/[“”"↔→_]+/g, " ");
   const nhuong = () => { if (window.DocTruyen) window.DocTruyen.tam(); }; // đang kể truyện thì tạm dừng để đọc câu vừa bấm
-  function doc(s) { if (!may || !giong) return; nhuong(); may.cancel(); noi(sachChu(s), false, .9); }
+  function doc(s) { if (!may || !giongVi()) return; nhuong(); may.cancel(); noi(sachChu(s), false, .9); }
   const chuAnh = s => String(s).replace(/\p{Extended_Pictographic}|\uFE0F|\u200d/gu, "").replace(/\([^)]*\)/g, "").replace(/___/g, " ").replace(/[“”"]/g, "").trim();
-  function docAnh(s, cham) { if (!may || !giongAnh) return; nhuong(); may.cancel(); noi(chuAnh(s), true, cham ? .55 : .85); }
-  window.DocTo = { giong: () => [giong, giongAnh].map(v => v && { ten: v.name, gioi: gioi(v) }), doc, docAnh, coAnh: () => !!giongAnh, dung: () => { if (window.DocTruyen) window.DocTruyen.dung(); if (may) may.cancel(); },
+  function docAnh(s, cham) { if (!may || !giongEn()) return; nhuong(); may.cancel(); noi(chuAnh(s), true, cham ? .55 : .85); }
+  window.DocTo = { giong: () => [giong, giongAnh].map(v => v && { ten: v.name, gioi: gioi(v) }), doc, docAnh, coAnh: () => !!giongEn(), dung: () => { if (window.DocTruyen) window.DocTruyen.dung(); if (may) may.cancel(); },
     // Phần dùng chung cho doc-truyen.js
-    giongCho: ngu => ngu === "en" ? giongAnh : giong, laNam: v => gioi(v) === "nam", boGiong: v => { hong.add(v.name); timGiong(); }, lamSach: (s, ngu) => ngu === "en" ? chuAnh(s) : sachChu(s).replace(/\p{Extended_Pictographic}|\uFE0F|\u200d/gu, ""),
+    giongCho: ngu => ngu === "en" ? giongEn() : giongVi(), batGiong, laNam: v => gioi(v) === "nam", boGiong: v => { hong.add(v.name); timGiong(); }, lamSach: (s, ngu) => ngu === "en" ? chuAnh(s) : sachChu(s).replace(/\p{Extended_Pictographic}|\uFE0F|\u200d/gu, ""),
     nut: (s, nhan = "Nghe đọc") => `<button type="button" class="nut-doc" data-doc="${esc(s)}">${window.BieuTuong.ve("loa")}<span>${esc(nhan)}</span></button>` };
   document.addEventListener("click", e => { const b = e.target.closest("[data-doc]"); if (b) { window.SaoApp.tatTieng(); doc(b.dataset.doc); } });
 })();

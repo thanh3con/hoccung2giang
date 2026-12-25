@@ -92,7 +92,7 @@
     const ds = luotDoc(d, tuCau, v), nam = window.DocTo.laNam(v), he = TOC.find(t => t[0] === toc)[2];
     S = { khoa, d, cau: Math.max(0, tuCau), chay: true, ket: S && S.ket, cps: 14 * he, im: 0 };
     giu = ds.map((l, i) => {
-      const u = new SpeechSynthesisUtterance(l.chu); u.voice = v; u.lang = v.lang;
+      const u = new SpeechSynthesisUtterance(l.chu); if (!v.macDinh) u.voice = v; u.lang = v.lang;
       u.rate = Math.max(.5, Math.min(1.6, l.g[0] * he)); u.pitch = Math.max(.5, Math.min(2, l.g[1] * (nam ? 1.5 : 1)));
       const dat = n => { let c = l.ph[0].c; for (const p of l.ph) if (p.at <= n) c = p.c; if (c >= 0 && S && c !== S.cau) { S.cau = c; ve(); } };
       u.onstart = () => { if (m !== ma) return; S.l = l; S.dat = dat; S.tu = Date.now(); S.moc = false; dat(0); ve(); };
@@ -101,7 +101,7 @@
       u.onerror = e => { if (m !== ma) return; if (v.localService === false && /network|unavailable|synthesis-failed/.test(e.error || "")) { window.DocTo.boGiong(v); phat(khoa, S.cau); } else if (/not-allowed/.test(e.error || "")) tam(); else if (i === ds.length - 1) xong(); };
       return u;
     });
-    const noi = () => { if (m === ma) giu.forEach(u => may.speak(u)); };
+    const noi = () => { if (m === ma) { giu.forEach(u => may.speak(u)); window.DocTo.batGiong(); } };
     if (dangNoi) setTimeout(noi, 90); else noi();
     clearInterval(nhip); nhip = setInterval(canh, 250); giuMan(true); ve();
   }
