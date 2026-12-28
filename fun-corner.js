@@ -71,14 +71,19 @@ window.GRADE3_FUN = {
           example: "(245 + 155) : 5 = 400 : 5 = 80. Biểu thức 120 × 4 - 80 = 480 - 80 = 400."
         },
         {
-          lead: "Hình tròn, Góc vuông & Chu vi hình phẳng:",
-          text: "Đường kính gấp 2 lần bán kính (d = r × 2). Chu vi HCN = (dài + rộng) × 2; Chu vi hình vuông = cạnh × 4 (phải cùng đơn vị đo).",
-          example: "Mảnh vườn HCN dài 5 m, rộng 3 m → Chu vi P = (5 + 3) × 2 = 16 m. Hình vuông cạnh 7 cm → P = 7 × 4 = 28 cm."
+          lead: "Hình tròn, góc vuông và hình khối:",
+          text: "Đường kính gấp 2 lần bán kính. Trung điểm chia đoạn thẳng thành hai phần bằng nhau. Dùng ê ke để kiểm tra góc vuông.",
+          example: "Bán kính 4 cm thì đường kính 4 × 2 = 8 cm. Khối lập phương có 6 mặt, 8 đỉnh, 12 cạnh."
         },
         {
           lead: "Giải bài toán bằng hai bước tính:",
           text: "Đọc kĩ dữ kiện, xác định đại lượng trung gian cần tìm ở bước 1 trước khi tính câu hỏi chính ở bước 2.",
           example: "Ngày 1 bán 120 quyển, ngày 2 bán gấp đôi ngày 1. Bước 1: Ngày 2 bán 120 × 2 = 240. Bước 2: Cả hai ngày: 120 + 240 = 360 (quyển)."
+        },
+        {
+          lead: "Đổi đơn vị đo độ dài, khối lượng, dung tích:",
+          text: "Luôn đổi về cùng một đơn vị trước khi cộng, trừ hoặc so sánh (xem chi tiết ở Bảng đổi đơn vị trong mục Mẹo hay).",
+          example: "2 m 35 cm = 235 cm; 1 kg 250 g = 1 250 g; 1 lít - 350 ml = 1 000 ml - 350 ml = 650 ml."
         }
       ],
       vietnamese: [
@@ -109,7 +114,7 @@ window.GRADE3_FUN = {
       examId: "mid-hk2",
       title: "Giai đoạn 3: Giữa học kì II",
       icon: "🌷",
-      subtitle: "Các số đến 10 000, số La Mã, đo lường đại lượng, câu khiến và chính tả",
+      subtitle: "Các số đến 10 000, số La Mã, chu vi, diện tích, câu khiến và chính tả",
       math: [
         {
           lead: "Các số đến 10 000 & Làm tròn số:",
@@ -122,9 +127,9 @@ window.GRADE3_FUN = {
           example: "IV = 5 - 1 = 4; VI = 5 + 1 = 6; IX = 10 - 1 = 9; XIV = 14; XIX = 19; XX = 20."
         },
         {
-          lead: "Đổi đơn vị đo độ dài, khối lượng, dung tích:",
-          text: "Luôn đổi về cùng một đơn vị trước khi cộng, trừ hoặc so sánh (xem chi tiết ở Bảng đổi đơn vị trong mục Mẹo hay).",
-          example: "2 m 35 cm = 235 cm; 1 kg 250 g = 1 250 g; 1 lít - 350 ml = 1 000 ml - 350 ml = 650 ml."
+          lead: "Chu vi, diện tích hình chữ nhật, hình vuông:",
+          text: "Chu vi hình chữ nhật = (dài + rộng) × 2, hình vuông = cạnh × 4. Diện tích hình chữ nhật = dài × rộng, hình vuông = cạnh × cạnh. Các cạnh phải cùng đơn vị đo.",
+          example: "Hình chữ nhật dài 5 cm, rộng 3 cm: chu vi (5 + 3) × 2 = 16 cm, diện tích 5 × 3 = 15 cm²."
         },
         {
           lead: "Bài toán rút về đơn vị:",

@@ -1,6 +1,6 @@
 // Mỗi lần sửa tệp của app thì tăng số ở CACHE để máy của bé nhận bản mới.
-const CACHE = "sao-hoc-gioi-lop3-v13";
-const FILES = ["./", "./index.html", "./styles.css", "./giao-dien.css", "./content.js", "./question-bank.js", "./extra-lop3.js", "./fun-corner.js", "./reading-library.js",
+const CACHE = "sao-hoc-gioi-lop3-v14";
+const FILES = ["./", "./index.html", "./styles.css", "./giao-dien.css", "./lich-hoc.css", "./ke-hoach-tuan.js", "./lich-hoc.js", "./nang-cao-bai.js", "./nang-cao.js", "./nang-cao.css", "./phieu-luu-truyen.js", "./phieu-luu-trum.js", "./phieu-luu.js", "./phieu-luu.css", "./vuon.js", "./vuon.css", "./content.js", "./question-bank.js", "./extra-lop3.js", "./fun-corner.js", "./reading-library.js",
   "./hinh-ve.js", "./bieu-tuong.js", "./sua-cau-hoi.js", "./cau-hoi-toan.js", "./cau-hoi-tv.js", "./toan-loi-van.js", "./viet-doan.js", "./bai-hoc.js", "./so-do-tu-duy-data.js",
   "./tieng-anh-data.js", "./tieng-anh-truyen.js", "./tieng-anh-tu-dien.js", "./tieng-anh-chu-de.js", "./tieng-anh-kho.js", "./tieng-anh.js",
   "./dang-bai.js", "./doc-truyen.js", "./hoc-lieu.js", "./tro-choi.js", "./nhac-nen.js", "./trang-chu.js", "./am-thanh.js", "./cap-nhat.js", "./app.js", "./dong-bo.js", "./manifest.webmanifest",

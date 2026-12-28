@@ -13,11 +13,12 @@
   const khung = f => f ? `<figure class="hv-khung">${hinh(f)}</figure>` : "";
 
   /* ================= Bài học ================= */
+  const LH = window.LichHoc, tenKy = ky => LH.tenKy(ky) + (LH.luc().pha === "he" ? "" : ky === LH.luc().ky ? " (đang học)" : ky === 2 ? " (chưa học)" : " (đã học xong)");
   function baiHoc() {
     const B = window.BAI_HOC;
     if (st.mon === "english") return `<section class="hl">${dau("Bài học", "Tiếng Anh có trang riêng: từ mới, mẫu câu, phát âm, hội thoại và đoạn đọc.", monTab())}<div class="the-luoi">${mods("english").map((m, i) => `<button type="button" class="the-bai ton-${Math.floor(i / 5)}" data-hl="mo-bai" data-v="${m.id}"><span class="the-bt">${i + 1}</span><span><b lang="en">${esc(m.title.replace(/^Unit \d+: /, ""))}</b><small>${esc(m.region)}</small></span></button>`).join("")}</div></section>`;
     if (!st.bai) return `<section class="hl">${dau("Bài học", "Mỗi bài có hình, ví dụ làm từng bước và câu tự thử.", monTab())}
-      <div class="the-luoi">${mods(st.mon).map((m, i) => `<button type="button" class="the-bai ton-${i % 4}" data-hl="mo-bai" data-v="${m.id}"><span class="the-bt">${bt(m.id)}</span><span><b>${esc(m.title)}</b><small>${esc(B[m.id].sgk)}</small></span></button>`).join("")}</div>
+      ${[1, 2].map(ky => `<h2 class="nhom-ten">${tenKy(ky)}</h2><div class="the-luoi">${mods(st.mon).filter(m => LH.kyCua(window.KE_HOACH.tuanChang(m.id)) === ky).map((m, i) => `<button type="button" class="the-bai ton-${i % 4}" data-hl="mo-bai" data-v="${m.id}"><span class="the-bt">${bt(m.id)}</span><span><b>${esc(m.title)}</b><small>${esc(B[m.id].sgk)}${m.id === "m-shapes" ? ". Chu vi, diện tích là phần học kì II" : ""}</small></span></button>`).join("")}</div>`).join("")}
       <button type="button" class="dai-ngan" data-nav="knowledge">${bt("sach")}<span><b>Ôn nhanh theo giai đoạn</b><small>Kiến thức giữa kì, cuối kì và cuối năm</small></span></button></section>`;
     const b = B[st.bai], m = modById(st.bai), ds = mods(st.mon), at = ds.indexOf(m);
     return `<section class="hl bai">${lui("Tất cả bài học", "dong-bai")}
@@ -25,7 +26,7 @@
       <ol class="bai-y">${b.y.map((y, i) => `<li class="y"><div class="y-chu"><h2><i>${i + 1}</i>${esc(y.ten)}</h2>${y.loi.map(l => `<p>${esc(l)}</p>`).join("")}${docNut(y.ten + ". " + y.loi.join(" "))}</div>${khung(y.fig)}${y.vd ? `<div class="vd"><p class="vd-de"><b>Ví dụ.</b> ${esc(y.vd.de)}</p><ol>${y.vd.buoc.map(s => `<li>${esc(s)}</li>`).join("")}</ol><p class="vd-dap">Kết quả: <b>${esc(y.vd.dap)}</b></p></div>` : ""}</li>`).join("")}</ol>
       <div class="bai-cuoi"><section class="nham"><h2>Chỗ hay nhầm</h2>${b.nham.map(([s, d]) => `<p><del>${esc(s)}</del><span>${esc(d)}</span></p>`).join("")}</section>
       <section class="thu"><h2>Em tự thử</h2>${b.thu.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</section></div>
-      <div class="hl-nut"><button type="button" class="btn-primary" data-module="${m.id}">Luyện 20 câu</button><button type="button" class="btn-secondary" data-hl="mo-sodo" data-v="${m.id}">Xem sơ đồ tư duy</button></div>
+      <div class="hl-nut"><button type="button" class="btn-primary" data-module="${m.id}">Luyện 20 câu</button>${m.id === "m-shapes" ? '<button type="button" class="btn-secondary" data-module="m-shapes@2">Luyện chu vi, diện tích (học kì II)</button>' : ""}<button type="button" class="btn-secondary" data-hl="mo-sodo" data-v="${m.id}">Xem sơ đồ tư duy</button></div>
       <nav class="truoc-sau">${ds[at - 1] ? `<button type="button" data-hl="mo-bai" data-v="${ds[at - 1].id}">← ${esc(ds[at - 1].title)}</button>` : "<span></span>"}${ds[at + 1] ? `<button type="button" data-hl="mo-bai" data-v="${ds[at + 1].id}">${esc(ds[at + 1].title)} →</button>` : ""}</nav></section>`;
   }
 
@@ -69,7 +70,7 @@
     if (!st.lv) { const tong = L.dang.reduce((s, d) => s + d.bai.filter(b => xong[b.id]).length, 0);
       return `<section class="hl">${dau("Toán có lời văn", `${L.dang.length} dạng bài từ dễ đến khó. Em đã giải ${tong}/${L.soBai} bài.`, `<button type="button" class="btn-secondary" data-hl="mo-sodo" data-v="loi-van">Sơ đồ cách giải</button>`)}
       <ol class="bon-buoc">${[["Đọc đề", "Đọc chậm hai lần"], ["Tóm tắt", "Đề cho gì? Hỏi gì?"], ["Giải", "Lời giải, phép tính, đáp số"], ["Thử lại", "Kết quả có hợp lí không?"]].map(([a, b], i) => `<li><i>${i + 1}</i><b>${a}</b><small>${b}</small></li>`).join("")}</ol>
-      <div class="the-luoi">${L.dang.map((d, i) => { const n = d.bai.filter(b => xong[b.id]).length; return `<button type="button" class="the-bai ton-${i % 4}" data-hl="mo-dang" data-v="${d.id}"><span class="the-bt">${bt(d.bieuTuong)}</span><span><b>${esc(d.ten)}</b><small>${n}/${d.bai.length} bài đã giải</small><span class="vach"><i style="width:${n / d.bai.length * 100}%"></i></span></span></button>`; }).join("")}</div></section>`; }
+      <div class="the-luoi">${L.dang.map((d, i) => { const n = d.bai.filter(b => xong[b.id]).length; return `<button type="button" class="the-bai ton-${i % 4}" data-hl="mo-dang" data-v="${d.id}"><span class="the-bt">${bt(d.bieuTuong)}</span><span><b>${esc(d.ten)}</b><small>${n}/${d.bai.length} bài đã giải${["rut-ve-don-vi", "chu-vi-dien-tich", "doi-song"].includes(d.id) ? ". Phần học kì II" : ""}</small><span class="vach"><i style="width:${n / d.bai.length * 100}%"></i></span></span></button>`; }).join("")}</div></section>`; }
     const d = L.dang.find(x => x.id === st.lv.dang), b = d.bai[st.lv.bai], S = st.lv, s = b.buoc[S.buoc], het = S.buoc >= b.buoc.length;
     const viet = b.buoc.slice(0, S.buoc), coDu = d.id === "co-du" && b.buoc.length === 1;
     return `<section class="hl">${lui("Tất cả dạng bài", "dong-dang")}

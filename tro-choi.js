@@ -86,7 +86,7 @@ v|Chúng em xếp hàng {ngay} ngắn, nghiêm {chang}.|trang|Nghiêm trang vi�
     if (c.includes("{chang}")) c = c.replace("{ngay}", "ngay");
     const tu = c.split(" "); return { mon, tu: tu.map(x => x.replace(/[{}]/g, "")), sai: tu.findIndex(x => x.includes("{")), sua, vi };
   });
-  const tuVung = () => { const da = new Set(); return window.TIENG_ANH.units.flatMap(u => u.tu.map(w => ({ ...w, u }))).filter(w => /^[a-z]{3,8}$/.test(w.tu) && !da.has(w.tu) && da.add(w.tu)); };
+  const tuVung = () => { const da = new Set(); return window.TIENG_ANH.units.filter(u => window.LichHoc.daHoc(u.id)).flatMap(u => u.tu.map(w => ({ ...w, u }))).filter(w => /^[a-z]{3,8}$/.test(w.tu) && !da.has(w.tu) && da.add(w.tu)); };
   const tron = t => { let r = t; for (let i = 0; i < 20 && r === t; i++) r = xao(t.split("")).join(""); return r.split(""); };
   const TAO = {
     "that-hay-bia": () => { const l = xao(["m", "v", "e"]).map(m => xao(CAU.filter(c => c.mon === m))); return Array.from({ length: 10 }, (_, i) => l[i % 3][Math.floor(i / 3)]); },

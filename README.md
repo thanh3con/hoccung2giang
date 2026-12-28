@@ -22,12 +22,37 @@ App học lớp 3 của Cherry và Berry: Toán, Tiếng Việt (SGK bộ Kết 
 | `doc-truyen.js` | Kể truyện liền mạch, đổi giọng theo nhân vật |
 | `am-thanh.js` | Tiếng trả lời đúng, sai lấy từ thư mục `âm thanh`, gắn sẵn trong app |
 | `giao-dien.css` | Giao diện mới, nạp sau `styles.css` |
+| `cap-nhat.js` | Tự thay bản mới lúc rảnh, chế độ nhẹ và nhật ký khi iPad tắt app đột ngột |
 | `dong-bo.js` | Lưu tiến độ chung, chỉ dùng ở bản đăng trên Claude |
 
-Sửa tệp nào thì tăng số của `CACHE` trong `service-worker.js` để máy nhận bản mới.
+Sửa tệp nào thì tăng số của `CACHE` trong `service-worker.js` để máy nhận bản mới. Mọi tệp ghi trong `FILES` phải có đủ trên web, thiếu một tệp là máy không lên được bản mới.
+
+Tránh lỗi iPad tự tắt app: không gọi `speechSynthesis.getVoices()` lúc mở app hay trong `voiceschanged`, không đặt hoạt ảnh `infinite` ở trang chủ, chỉ tạo tiếng và tải từ điển khi cần.
+
+## Lịch học và bài hôm nay
+
+- `ke-hoach-tuan.js`: tuần học của từng chặng. Tuần 1 đến 18 là học kì I, 19 đến 35 là học kì II. Trường dạy khác hẳn thì sửa số tuần ở đây; lệch ít tuần thì bố mẹ chỉnh ngay trong app, nút "Chỉnh lịch, sao lưu".
+- `lich-hoc.js`, `lich-hoc.css`: tính tuần học, chọn 9 câu mỗi ngày, hẹn câu sai quay lại (1, 3, 7, 21 ngày), chuỗi ngày (mỗi tuần được nghỉ 2 ngày, Tết không tính), lưu và khôi phục tiến độ. Hai tệp này dùng chung cho app lớp 3 và lớp 7, sửa một bên thì chép sang bên kia.
+- Kế hoạch tuần lấy theo kế hoạch dạy học mẫu, một số tuần là ước tính, không phải lịch của trường. Ngày bắt đầu học kì II và ngày nghỉ Tết là mặc định, cần sửa theo thông báo của trường.
 
 ## Nguồn
 
 Bài tập, ví dụ, hội thoại và truyện tiếng Anh là tự soạn theo chủ đề của sách, không chép sách. Bố mẹ và thầy cô nên xem lại trước khi dùng để kiểm tra. Từ điển có dữ liệu mở, xem `GIAY-PHEP-TU-DIEN.txt` và `tu-dien/GIAY-PHEP.txt`. Phông chữ Baloo 2 và Nunito theo giấy phép OFL.
 
 Bản trước khi nâng cấp nằm trong thư mục `sao lưu`.
+
+## Đỉnh Mây (khu nâng cao)
+
+- `nang-cao-bai.js`: 120 bài và 2 đề kiểu Kangaroo. Mỗi dạng có ba tầng Khởi động, Leo núi, Lên đỉnh; giải 3 bài tầng dưới thì mở tầng trên. Tiến độ lưu riêng cho Cherry và Berry.
+- `nang-cao.js`, `nang-cao.css`: cách chấm, gợi ý, tính sao và bài thi. Hai tệp này giống hệt nhau ở app lớp 3 và lớp 7: sửa bên này thì chép sang bên kia.
+- Thêm bài: viết vào cuối danh sách của dạng, không chèn giữa và không xóa bài cũ, vì tiến độ lưu theo số thứ tự. Ghi `tu` là tuần lớp học tới kiến thức cần dùng, để bài kì II không hiện trong kì I.
+- Sao: 3 sao khi tự giải, bớt 1 cho mỗi gợi ý hoặc mỗi lần chọn sai, ít nhất còn 1. Xem lời giải thì hôm đó không có sao, từ hôm sau làm lại được tối đa 2 sao.
+- Nhãn "Thử thách" của kho câu cũ được chỉnh ở cuối `sua-cau-hoi.js`.
+
+## Truyện, trùm cuối tuần và khu vườn
+
+- `phieu-luu.js`, `phieu-luu.css`: phần chạy của truyện dài kì và trùm. Hai tệp này giống hệt nhau ở app lớp 3 và lớp 7: sửa bên này thì chép sang bên kia.
+- `phieu-luu-truyen.js`: truyện "Bí mật Đỉnh Mây", 12 chương, mỗi chương 5 đoạn. Có sẵn đoạn đầu, mỗi ngày học xong Bài hôm nay thì mở thêm một đoạn. Viết thêm chương thì thêm vào cuối, giữ nguyên 5 đoạn mỗi chương. `{ban}` là tên cáo nhỏ do bé đặt.
+- `phieu-luu-trum.js`: 22 trùm, mỗi trùm 4 vòng. `tu` là tuần lớp học tới kiến thức cần dùng. Trùm tới vào thứ Sáu và ở lại tới khi có trùm mới. Mỗi vòng 1 sao, vòng cuối 2 sao; sai không mất gì. Lời giải mở khi trùm đã rời đi.
+- `vuon.js`, `vuon.css`: 20 loại cây, 12 bạn thú. Cứ 10 sao được 1 hạt giống nhưng sao không bị trừ. Mỗi ngày học cây lớn một bậc, bốn ngày là lớn hẳn, không bao giờ héo. Thú tới khi đủ điều kiện ghi sẵn, không có quay thưởng. Thêm cây hoặc thú thì viết ở cuối danh sách và không đổi mã `id` cũ.
+- Tiến độ nằm trong hồ sơ của từng bé, ở hai mục `phieuLuu` và `vuon`.

@@ -2,6 +2,7 @@
 // 1) Phép chia ra số lẻ (25.5 quyển, 11.25 đội) và phép chia cho số có hai chữ số: thay bằng số liệu đúng chương trình lớp 3.
 // 2) 80 câu chính tả có đáp án nhiễu gõ sai kiểu "chiă", "rả ríkh": thay bằng câu điền từ có lỗi bé hay gặp thật.
 // 3) Giờ viết kiểu 8:53 đổi thành "8 giờ 53 phút" như sách giáo khoa.
+// 4) Câu tính một bước hoặc chỉ cần tìm lại trong đoạn đọc mà mang nhãn "Thử thách" thì đưa về "Luyện tập", để câu khó mỗi ngày khó thật.
 (() => {
   "use strict";
   const courses = window.GRADE3_COURSES;
@@ -110,4 +111,16 @@ Mỗi việc nhỏ đều ___ phần bảo vệ môi trường.|góp|gớp|gốp
     const [cau, dung, s1, s2, nhom] = dong.split("|"), vt = (i * 2 + mod.length) % 3, ds = [s1, s2]; ds.splice(vt, 0, dung);
     thay(`${mod}-sp${i}`, `Từ nào viết đúng để điền vào chỗ trống? “${cau}”`, ds, vt, `Để ý chỗ dễ lẫn: ${nhom}. Em đọc chậm và nhớ lại chữ đã gặp trong sách.`, `Viết đúng là “${dung}”. Câu đầy đủ: “${cau.replace("___", dung)}”`);
   }));
+
+  /* ---------- Gắn lại nhãn độ khó ---------- */
+  const DE = [
+    /^m-numbers-1000:(24|29|30|35)$/, /^m1-w\d+$/, // cộng trừ một bước
+    /^m-tables:(28|34)$/, /^m-multiply-divide:(25|31)$/, // chia một bước
+    /^m-shapes:(24|26|27|28|30|32|33|34)$/, /^m3-(p|sq|fix)\d+$/, // thay số vào công thức chu vi, diện tích
+    /^m-measure:(27|28|29|33|34|35)$/, /^m-10000:(26|28|32|34)$/, /^m6-c\d+$/, /^m-100000:(29|35)$/,
+    /^m-time-data:(26|29|32|35)$/, /^m8-(cal|fix)\d+$/, // cộng số liệu, khả năng xảy ra
+    /^v-[a-z-]+-(sm|sa)\d+$/ // chỉ ra sự vật được so sánh, từ cùng nghĩa và trái nghĩa
+  ];
+  const TIM_LAI = /^(Ai được nhắc đến trong đoạn đọc|Việc nào bạn ấy hoặc nhóm đã làm)/;
+  Object.values(tim).forEach(q => { if (q.level === "Thử thách" && (DE.some(r => r.test(q.id)) || /^v-/.test(q.id) && TIM_LAI.test(q.prompt))) q.level = "Luyện tập"; });
 })();

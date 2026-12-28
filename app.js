@@ -4,6 +4,7 @@
   const MODULE_RUN_COUNT = 20;
   const courses = window.GRADE3_COURSES;
   const funData = window.GRADE3_FUN;
+  const lich = window.LichHoc, KH = window.KE_HOACH;
 
   const CHARACTERS = {
     cherry: {
@@ -29,17 +30,19 @@
   };
 
   const EXAMS = [
-    { id: "mid-hk1", title: "Giữa học kì I", icon: "🍂", modules: [0, 1], count: 24 },
-    { id: "end-hk1", title: "Cuối học kì I", icon: "🎄", modules: [0, 1, 2, 3], count: 24 },
-    { id: "mid-hk2", title: "Giữa học kì II", icon: "🌷", modules: [4, 5], count: 24 },
-    { id: "end-year", title: "Cuối năm lớp 3", icon: "🏆", modules: [0, 1, 2, 3, 4, 5, 6, 7], count: 24 },
+    { id: "mid-hk1", title: "Giữa học kì I", icon: "🍂", tuan: [1, 8], count: 24 },
+    { id: "end-hk1", title: "Cuối học kì I", icon: "🎄", tuan: [1, 18], count: 24 },
+    { id: "mid-hk2", title: "Giữa học kì II", icon: "🌷", tuan: [19, 26], count: 24 },
+    { id: "end-year", title: "Cuối học kì II", icon: "🏆", tuan: [19, 35], count: 24 },
     { id: "convenient", title: "Tính thuận tiện", icon: "⚡", count: 16 },
-    { id: "en-mid1", title: "Tiếng Anh giữa kì I", icon: "🔤", mon: "english", modules: [0, 1, 2, 3, 4], count: 20 },
-    { id: "en-end1", title: "Tiếng Anh cuối kì I", icon: "🔤", mon: "english", modules: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], count: 20 },
-    { id: "en-mid2", title: "Tiếng Anh giữa kì II", icon: "🔤", mon: "english", modules: [10, 11, 12, 13, 14], count: 20 },
-    { id: "en-end2", title: "Tiếng Anh cuối năm", icon: "🔤", mon: "english", modules: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19], count: 20 }
+    { id: "en-mid1", title: "Tiếng Anh giữa kì I", icon: "🔤", mon: "english", tuan: [1, 9], count: 20 },
+    { id: "en-end1", title: "Tiếng Anh cuối kì I", icon: "🔤", mon: "english", tuan: [1, 18], count: 20 },
+    { id: "en-mid2", title: "Tiếng Anh giữa kì II", icon: "🔤", mon: "english", tuan: [19, 26], count: 20 },
+    { id: "en-end2", title: "Tiếng Anh cuối kì II", icon: "🔤", mon: "english", tuan: [19, 35], count: 20 }
   ];
 
+  // Trò chơi dùng kiến thức học kì II: tuần lớp học tới.
+  const TUAN_TRO = { "clock-hero": 29, "roman-quest": 20 };
   const MINI_GAMES = [
     { id: "math-race", title: "Đua Bảng Nhân Chia", subject: "Toán 3", icon: "🚀", desc: "Trả lời nhanh các phép nhân chia bảng 2–9 trong 45 giây để lập kỉ lục!", unit: "điểm" },
     { id: "clock-hero", title: "Đồng Hồ Thần Tốc", subject: "Toán 3", icon: "⏰", desc: "Nhìn kim đồng hồ và chọn đúng giờ đúng, giờ rưỡi, giờ kém trong 10 câu!", unit: "/ 10" },
@@ -122,6 +125,8 @@
       dailyStreak: 0,
       dailyBestScore: 0,
       dailySession: null,
+      ngayHoc: [],
+      daGap: [],
       writingDrafts: {},
       cauSai: {},
       loiVan: {},
@@ -129,6 +134,9 @@
       truyenAnh: {},
       viet: {},
       kheoTay: {},
+      nangCao: {},
+      phieuLuu: {},
+      vuon: {},
       capNhat: 0,
       totalAnswered: 0,
       totalCorrect: 0,
@@ -156,6 +164,8 @@
       dailyStreak: Number.isFinite(raw.dailyStreak) ? Math.max(0, raw.dailyStreak) : 0,
       dailyBestScore: Number.isFinite(raw.dailyBestScore) ? Math.max(0, raw.dailyBestScore) : 0,
       dailySession: raw.dailySession && typeof raw.dailySession === "object" ? raw.dailySession : null,
+      ngayHoc: Array.isArray(raw.ngayHoc) ? raw.ngayHoc.filter((d) => typeof d === "string").slice(-400) : lich.ngayTuChuoi(raw.dailyStreak, raw.dailyCompletedDate),
+      daGap: Array.isArray(raw.daGap) ? raw.daGap.slice(-600) : [],
       writingDrafts: raw.writingDrafts && typeof raw.writingDrafts === "object" ? raw.writingDrafts : {},
       cauSai: doiTuong(raw.cauSai),
       loiVan: doiTuong(raw.loiVan),
@@ -163,6 +173,9 @@
       truyenAnh: doiTuong(raw.truyenAnh),
       viet: doiTuong(raw.viet),
       kheoTay: doiTuong(raw.kheoTay),
+      nangCao: doiTuong(raw.nangCao),
+      phieuLuu: doiTuong(raw.phieuLuu),
+      vuon: doiTuong(raw.vuon),
       capNhat: Number.isFinite(raw.capNhat) ? raw.capNhat : 0,
       totalAnswered: Number.isFinite(raw.totalAnswered) ? Math.max(0, raw.totalAnswered) : 0,
       totalCorrect: Number.isFinite(raw.totalCorrect) ? Math.max(0, raw.totalCorrect) : 0,
@@ -233,7 +246,20 @@
   const traCau = new Map();
   Object.values(courses).forEach((c) => c.modules.forEach((m) => m.questions.forEach((q) => traCau.set(q.id, { q, m, c }))));
   (window.CONVENIENT_MATH || []).forEach((q) => traCau.set(q.id, { q, m: courses.math.modules[0], c: courses.math }));
-  const TEN_NGAN = { "m-numbers-1000": "Số đến 1 000", "m-tables": "Nhân, chia", "m-shapes": "Hình học", "m-multiply-divide": "Xưởng nhân chia", "m-measure": "Đo lường", "m-10000": "Số đến 10 000", "m-100000": "Số đến 100 000", "m-time-data": "Đồng hồ, tiền", "v-experiences": "Trải nghiệm", "v-school": "Cổng trường", "v-family": "Mái nhà", "v-community": "Cộng đồng", "v-nature": "Thiên nhiên", "v-life-lessons": "Bài học hay", "v-country": "Đất nước", "v-earth": "Trái Đất" };
+  const TEN_NGAN = { "m-numbers-1000": "Số đến 1 000", "m-tables": "Nhân, chia", "m-shapes": "Hình học", "m-shapes@2": "Chu vi, diện tích", "m-multiply-divide": "Xưởng nhân chia", "m-measure": "Đo lường", "m-10000": "Số đến 10 000", "m-100000": "Số đến 100 000", "m-time-data": "Đồng hồ, tiền", "v-experiences": "Trải nghiệm", "v-school": "Cổng trường", "v-family": "Mái nhà", "v-community": "Cộng đồng", "v-nature": "Thiên nhiên", "v-life-lessons": "Bài học hay", "v-country": "Đất nước", "v-earth": "Trái Đất" };
+  /* Chặng theo học kì. Chặng Toán nào lẫn câu của kì khác thì bỏ các câu đó ra;
+     riêng chu vi, diện tích (học kì II) tách từ chặng Hình học thành chặng "m-shapes@2". */
+  const changMap = new Map();
+  Object.values(courses).forEach((c) => c.modules.forEach((m) => {
+    const ky = lich.kyCua(KH.tuanChang(m.id));
+    changMap.set(m.id, { ...m, ky, mon: c.id, goc: m.id, questions: m.questions.filter((q) => lich.kyCua(KH.tuanCau(q, m)) === ky) });
+    if (m.id === "m-shapes") changMap.set("m-shapes@2", {
+      ...m, id: "m-shapes@2", ky: 2, mon: c.id, goc: m.id, writing: null, title: "Chu vi, diện tích", goal: "Tính chu vi, diện tích hình chữ nhật và hình vuông.",
+      remember: "Chu vi hình chữ nhật bằng (dài + rộng) × 2, chu vi hình vuông bằng cạnh × 4. Diện tích hình chữ nhật bằng dài × rộng, diện tích hình vuông bằng cạnh × cạnh.",
+      questions: m.questions.filter((q) => lich.kyCua(KH.tuanCau(q, m)) === 2)
+    });
+  }));
+  const cacChang = (mon, ky) => [...changMap.values()].filter((m) => m.mon === mon && (!ky || m.ky === ky)).sort((a, b) => KH.tuanChang(a.id) - KH.tuanChang(b.id));
   // Nhạc nền khi bé suy nghĩ (như app lớp 7); lựa chọn bật tắt lưu riêng trên máy này.
   let batNhac = true;
   if (window.CapNhat && window.CapNhat.nhe) batNhac = false; else try { batNhac = localStorage.getItem("sao-hoc-gioi-lop3-nhac") !== "tat"; } catch { /* không lưu được thì mặc định bật */ }
@@ -245,13 +271,13 @@
       try { localStorage.setItem("sao-hoc-gioi-lop3-nhac", batNhac ? "bat" : "tat"); } catch { /* bỏ qua */ }
     }
   });
-  let monHome = "math", changHome = null, nhomAnh = 0;
+  let monHome = "math", changHome = null, nhomAnh = null, kyHome = 0; // kyHome = 0: học kì đang học
   let saiRun = { questions: [], index: 0, selected: -1, checked: false, score: 0, hint: false, showKnowledge: false, finished: false };
   let thiHen = null;
 
   let screen = "home"; // home | lesson | exam | daily | knowledge | tips | stories | compare | fun | game
   let selectedCourse = null; // null = gọn 2 môn, bấm môn nào mới bung ra
-  let selectedStage = "mid-hk1";
+  let selectedStage = (() => { const t = lich.luc(); return t.ky === 1 ? (t.tuan <= 9 ? "mid-hk1" : "end-hk1") : t.tuan <= 27 ? "mid-hk2" : "end-year"; })();
   let tipsTab = "all"; // all | units | clock | geometry | tips
   let storiesFilter = "all"; // all | cotich | trangquynh
   let activeStoryId = null;
@@ -474,11 +500,20 @@
   function currentProfile() { return store.profiles[store.activeCharacter]; }
   function otherProfile() { return store.profiles[otherCharId()]; }
 
+  // Dấu để biết hồ sơ có đổi thật không. Bỏ qua ô trống: mở vườn, mở truyện chỉ thêm ô trống thì không được tính là tiến độ mới,
+  // kẻo hồ sơ trống ở máy vừa mở ghi đè lên tiến độ thật trong kho chung.
+  const gonHoSo = (v) => {
+    if (Array.isArray(v)) return v.length ? v : undefined;
+    if (!v || typeof v !== "object") return v || undefined;
+    const o = {}; Object.keys(v).forEach((k) => { const x = gonHoSo(v[k]); if (x !== undefined) o[k] = x; });
+    return Object.keys(o).length ? o : undefined;
+  };
+  const dauCua = (p) => JSON.stringify(gonHoSo({ ...p, capNhat: 0 })) || "";
   const dauHoSo = {};
-  ["cherry", "berry"].forEach((id) => { dauHoSo[id] = JSON.stringify({ ...store.profiles[id], capNhat: 0 }); });
+  ["cherry", "berry"].forEach((id) => { dauHoSo[id] = dauCua(store.profiles[id]); });
   function saveState() {
     ["cherry", "berry"].forEach((id) => {
-      const p = store.profiles[id], dau = JSON.stringify({ ...p, capNhat: 0 });
+      const p = store.profiles[id], dau = dauCua(p);
       if (dauHoSo[id] !== undefined && dauHoSo[id] !== dau) { p.capNhat = Date.now(); if (window.DongBo) window.DongBo.luu(id); }
       dauHoSo[id] = dau;
     });
@@ -666,17 +701,11 @@
   }
 
   function findCourseId(moduleId) {
-    const found = Object.values(courses).find((c) => c.modules.some((m) => m.id === moduleId));
-    return found ? found.id : "math";
+    return changMap.get(moduleId)?.mon || "math";
   }
 
   function findModuleById(moduleId) {
-    if (!moduleId) return null;
-    for (const c of Object.values(courses)) {
-      const m = c.modules.find((mod) => mod.id === moduleId);
-      if (m) return m;
-    }
-    return null;
+    return changMap.get(moduleId) || null;
   }
 
   function currentModule() {
@@ -700,9 +729,10 @@
   const MODULE_KNOWLEDGE_MAP = {
     "m-numbers-1000": { stageId: "mid-hk1", subj: "math", idx: 0 },
     "m-tables": { stageId: "mid-hk1", subj: "math", idx: 2 },
+    "m-shapes@2": { stageId: "mid-hk2", subj: "math", idx: 2 },
     "m-shapes": { stageId: "end-hk1", subj: "math", idx: 2, extra: "Xem thêm Ký hiệu & Cách vẽ Hình học ở mục 💡 Mẹo hay." },
     "m-multiply-divide": { stageId: "end-hk1", subj: "math", idx: 0 },
-    "m-measure": { stageId: "mid-hk2", subj: "math", idx: 2, extra: "Xem bảng đổi đầy đủ ở mục 💡 Mẹo hay → 📏 Bảng đổi đơn vị." },
+    "m-measure": { stageId: "end-hk1", subj: "math", idx: 4, extra: "Xem bảng đổi đầy đủ ở mục 💡 Mẹo hay → 📏 Bảng đổi đơn vị." },
     "m-10000": { stageId: "mid-hk2", subj: "math", idx: 0 },
     "m-100000": { stageId: "end-year", subj: "math", idx: 0 },
     "m-time-data": { stageId: "end-year", subj: "math", idx: 2, extra: "Xem hướng dẫn chi tiết ở mục 💡 Mẹo hay → ⏰ Xem đồng hồ." },
@@ -1116,11 +1146,13 @@
 
   function homeTemplate() {
     const prof = currentProfile(), today = localDateKey();
-    const dangDo = prof.dailySession && prof.dailySession.date === today;
+    const dangDo = Boolean(prof.dailySession && prof.dailySession.date === today), xongNay = prof.ngayHoc.includes(today);
+    const kyNay = lich.luc().ky, ky = kyHome || kyNay, tiep = changMap.get(lich.nenHoc(monHome, prof.completedModules).id);
+    if (nhomAnh === null || Math.floor(nhomAnh / 2) + 1 !== ky) { const u = Number(lich.nenHoc("english", prof.completedModules, ky).id.slice(2)); nhomAnh = Math.floor((u - 1) / 5); }
     return window.TrangChu.ve({
+      ky, kyNay, he: lich.luc().pha === "he", tiep, dangDo, xongNay,
       nv: currentChar(), kia: otherChar(), ho: prof, hoKia: otherProfile(), hoCherry: store.profiles.cherry, hoBerry: store.profiles.berry,
-      CHARS: CHARACTERS, EXAMS, mon: monHome, chang: changHome, nhomAnh, soTro: MINI_GAMES.length, mods: courses[monHome].modules, ten: (m) => TEN_NGAN[m.id] || m.title.replace(/^Unit \d+: /, ""),
-      homNay: dangDo ? "Làm tiếp 10 câu hôm nay" : prof.dailyCompletedDate === today ? "Luyện thêm 10 câu" : "10 câu hôm nay",
+      CHARS: CHARACTERS, EXAMS, mon: monHome, chang: changHome, nhomAnh, soTro: MINI_GAMES.length, mods: cacChang(monHome, ky), ten: (m) => TEN_NGAN[m.id] || m.title.replace(/^Unit \d+: /, ""),
       soSai: Object.keys(prof.cauSai).length, tongCau: formatNumberVi(totalQuestionBankCount()), soTruyen: (window.GRADE3_STORIES_LIB || []).length
     });
   }
@@ -1149,7 +1181,7 @@
     const cuoi = run.index === total - 1, de = chuDe(q);
     return `<div class="choi ${run.checked ? (ok ? "vui" : "nhac") : ""}">
       <header class="choi-dau"><button type="button" class="lui" data-action="back-home">← Về vườn</button><h1>${esc(info.ten)}</h1>${nhac.buttonHtml()}${thi ? `<span class="dong-ho-thi" id="dongHoThi">${thoiGianCon()}</span>` : info.doi ? `<button type="button" class="btn-secondary nho" data-action="${info.doi}">Đổi bộ câu</button>` : ""}</header>
-      <div class="choi-vach"><div class="vach"><i style="width:${pct}%"></i></div><span>Câu ${run.index + 1}/${total}</span></div>
+      <div class="choi-vach"><div class="vach"><i style="width:${pct}%"></i></div><span>Câu ${run.index + 1}/${total}</span>${q.vai && q.vai !== "tron" ? `<span class="lh-vai">${q.vai === "on" ? "Ôn lại câu cũ" : "Câu khó hôm nay"}</span>` : ""}</div>
       <div class="choi-luoi"><aside class="ban-be"><p class="bong-noi" aria-live="polite">${noi}</p><img src="${ch.dung}" alt="${ch.name}">${thi ? "" : `<p class="dung-dem">Đúng <b>${run.score}</b> câu</p>`}</aside>
       <section class="question-card"><p class="q-mon">${esc(q.subject || info.mon || "")}${q.moduleTitle ? " · " + esc(q.moduleTitle) : ""}${q.level ? " · " + esc(q.level) : ""}</p>
         ${q.context ? `<div class="reading-box">${esc(q.context)}</div>` : ""}
@@ -1165,15 +1197,15 @@
       </section></div></div>`;
   }
 
-  // Ghi nhận một câu trả lời: tổng số câu và sổ câu sai. Đúng 2 lần thì câu rời sổ.
+  // Ghi nhận một câu trả lời: tổng số câu và sổ câu sai. Câu sai hẹn quay lại sau 1, 3, 7, 21 ngày; đúng đủ bốn lần thì rời sổ.
   function ghiCau(q, ok) {
     const prof = currentProfile();
     prof.totalAnswered += 1;
     if (ok) prof.totalCorrect += 1;
     if (!q.id || !traCau.has(q.id)) return;
     const c = prof.cauSai[q.id];
-    if (!ok) prof.cauSai[q.id] = { n: (c ? c.n : 0) + 1, dung: 0, t: Date.now() };
-    else if (c) { c.dung += 1; if (c.dung >= 2) delete prof.cauSai[q.id]; }
+    if (!ok) prof.cauSai[q.id] = { n: (c ? c.n : 0) + 1, dung: 0, t: Date.now(), ...lich.hen({}, false) };
+    else if (c) { const h = lich.hen(c, true); if (h) Object.assign(c, h); else delete prof.cauSai[q.id]; }
     const ids = Object.keys(prof.cauSai);
     if (ids.length > 200) ids.sort((a, b) => prof.cauSai[a].t - prof.cauSai[b].t).slice(0, ids.length - 200).forEach((id) => delete prof.cauSai[id]);
   }
@@ -1208,14 +1240,19 @@
   }
 
   // ==================== SỔ CÂU SAI ====================
+  const tuanCua = (id) => { const { q, m } = traCau.get(id); return KH.tuanCau(q, m); };
+  const cungKy = (id) => lich.luc().pha === "he" || lich.kyCua(tuanCua(id)) === lich.luc().ky;
   function causaiTemplate() {
-    const so = Object.entries(currentProfile().cauSai).filter(([id]) => traCau.has(id)).sort((a, b) => b[1].t - a[1].t);
-    return `<section class="hl"><header class="hl-dau"><div><h1>Sổ câu sai của ${currentChar().name}</h1><p>${so.length ? `Có ${so.length} câu cần sửa. Làm đúng 2 lần thì câu sẽ rời khỏi sổ.` : "Câu nào em làm sai sẽ tự vào đây để ôn lại."}</p></div>${so.length ? `<button type="button" class="btn-primary to" data-action="start-sai">Sửa ${Math.min(10, so.length)} câu</button>` : ""}</header>
-      ${so.length ? `<div class="sai-ds">${so.slice(0, 60).map(([id, v]) => { const { q, m } = traCau.get(id); return `<details><summary><span><b>${esc(chuDe(q))}</b><small>${esc(m.title)}, sai ${v.n} lần${v.dung ? ", đã đúng lại 1 lần" : ""}</small></span></summary>${q.context ? `<p class="reading-box">${esc(q.context)}</p>` : ""}${q.fig ? `<figure class="hv-khung">${window.HinhVe.ve(q.fig)}</figure>` : ""}<p>Đáp án: <b>${esc(q.options[q.answer])}</b></p><p>${esc(q.explanation)}</p></details>`; }).join("")}</div>` : `<div class="trong"><img src="${currentChar().dung}" alt=""><p>Sổ đang trống. Em luyện một chặng rồi quay lại đây nhé.</p><button type="button" class="btn-primary" data-action="start-daily">Làm 10 câu hôm nay</button></div>`}</section>`;
+    const so = Object.entries(currentProfile().cauSai).filter(([id]) => traCau.has(id)).sort((a, b) => lich.denHen(b[1]) - lich.denHen(a[1]) || b[1].t - a[1].t);
+    const nay = so.filter(([id]) => cungKy(id)), khac = so.filter(([id]) => !cungKy(id)), t = lich.luc();
+    const the = ([id, v]) => { const { q, m } = traCau.get(id); return `<details><summary><span><b>${esc(chuDe(q))}</b><small>${esc(m.title)}, sai ${v.n} lần. ${lich.chuHen(v)}</small></span></summary>${q.context ? `<p class="reading-box">${esc(q.context)}</p>` : ""}${q.fig ? `<figure class="hv-khung">${window.HinhVe.ve(q.fig)}</figure>` : ""}<p>Đáp án: <b>${esc(q.options[q.answer])}</b></p><p>${esc(q.explanation)}</p></details>`; };
+    const nhom = (ten, ds) => ds.length ? `<h2 class="nhom-ten">${ten}</h2><div class="sai-ds">${ds.slice(0, 60).map(the).join("")}</div>` : "";
+    return `<section class="hl"><header class="hl-dau"><div><h1>Sổ câu sai của ${currentChar().name}</h1><p>${so.length ? `Có ${so.length} câu. Câu sai quay lại sau 1, 3, 7 rồi 21 ngày. Đúng cả bốn lần là em nhớ chắc rồi.` : "Câu nào em làm sai sẽ tự vào đây để ôn lại."}</p></div>${nay.length ? `<button type="button" class="btn-primary to" data-action="start-sai">Sửa ${Math.min(10, nay.length)} câu</button>` : ""}</header>
+      ${so.length ? nhom(t.pha === "he" ? "Cả năm học" : lich.tenKy(t.ky), nay) + nhom(`${lich.tenKy(t.ky === 1 ? 2 : 1)} (${t.ky === 1 ? "chưa học tới" : "đã học xong"})`, khac) : `<div class="trong"><img src="${currentChar().dung}" alt=""><p>Sổ đang trống. Em luyện một chặng rồi quay lại đây nhé.</p><button type="button" class="btn-primary" data-action="start-daily">Bài hôm nay</button></div>`}</section>`;
   }
   function batDauSai() {
     const prof = currentProfile();
-    const ids = shuffled(Object.keys(prof.cauSai).filter((id) => traCau.has(id))).sort((a, b) => prof.cauSai[b].n - prof.cauSai[a].n).slice(0, 10);
+    const ids = shuffled(Object.keys(prof.cauSai).filter((id) => traCau.has(id) && cungKy(id))).sort((a, b) => lich.denHen(prof.cauSai[b]) - lich.denHen(prof.cauSai[a]) || prof.cauSai[b].n - prof.cauSai[a].n).slice(0, 10);
     if (!ids.length) { screen = "causai"; render(); return; }
     saiRun = { index: 0, selected: -1, checked: false, score: 0, hint: false, showKnowledge: false, finished: false, questions: chiaDeu(ids.map((id) => { const { q, m, c } = traCau.get(id); return shuffleQuestionOptions({ ...q, moduleId: m.id, moduleTitle: m.title, subject: c.title + " 3" }); })) };
     screen = "sai";
@@ -1224,8 +1261,8 @@
   function saiTemplate() {
     if (!saiRun.questions.length) return causaiTemplate();
     if (!saiRun.finished) return playScreen("sai", { ten: "Sửa câu sai" });
-    const con = Object.keys(currentProfile().cauSai).length;
-    return `<section class="result-card"><img class="result-avatar" src="${currentChar().image}" alt=""><h2>${saiRun.score === saiRun.questions.length ? "Sửa đúng hết rồi!" : "Em đã sửa xong lượt này"}</h2><div class="result-score-big">${saiRun.score} / ${saiRun.questions.length}</div><p>${con ? `Trong sổ còn ${con} câu.` : "Sổ câu sai đã trống. Giỏi quá!"}</p><div class="result-actions">${con ? '<button type="button" class="btn-primary" data-action="start-sai">Sửa tiếp</button>' : ""}<button type="button" class="btn-secondary" data-nav="causai">Xem sổ câu sai</button><button type="button" class="btn-secondary" data-action="back-home">Về vườn</button></div></section>`;
+    const con = Object.keys(currentProfile().cauSai).filter((id) => traCau.has(id) && cungKy(id)).length;
+    return `<section class="result-card"><img class="result-avatar" src="${currentChar().image}" alt=""><h2>${saiRun.score === saiRun.questions.length ? "Sửa đúng hết rồi!" : "Em đã sửa xong lượt này"}</h2><div class="result-score-big">${saiRun.score} / ${saiRun.questions.length}</div><p>${con ? `Trong sổ còn ${con} câu của kì này. Câu làm đúng sẽ quay lại sau vài ngày để em nhớ lâu.` : "Sổ câu sai đã trống. Giỏi quá!"}</p><div class="result-actions">${con ? '<button type="button" class="btn-primary" data-action="start-sai">Sửa tiếp</button>' : ""}<button type="button" class="btn-secondary" data-nav="causai">Xem sổ câu sai</button><button type="button" class="btn-secondary" data-action="back-home">Về vườn</button></div></section>`;
   }
 
   function vsResultBox(label, myScore, total, rivalScoreObj, rematchAttr, rematchVal) {
@@ -1332,9 +1369,8 @@
     const perSubject = exam.mon ? exam.count : Math.floor(exam.count / 2);
     const out = [];
     for (const cId of exam.mon ? [exam.mon] : ["math", "vietnamese"]) {
-      const pool = exam.modules.flatMap((idx) => {
-        const m = courses[cId].modules[idx];
-        return m.questions.map((q) => ({
+      const pool = courses[cId].modules.flatMap((m) => {
+        return m.questions.filter((q) => { const t = KH.tuanCau(q, m); return t >= exam.tuan[0] && t <= exam.tuan[1]; }).map((q) => ({
           ...q,
           moduleId: m.id,
           moduleRemember: m.remember,
@@ -1380,24 +1416,24 @@
     const ch = currentChar();
     const prof = currentProfile();
     if (dailyRun.finished) {
-      const rivalObj = otherProfile().dailyBestScore ? { score: otherProfile().dailyBestScore, total: 10 } : null;
+      const tong = dailyRun.questions.length, rivalObj = otherProfile().dailyBestScore ? { score: Math.min(tong, otherProfile().dailyBestScore), total: tong } : null;
       return `
         <section class="result-card">
           <img class="result-avatar" src="${ch.image}" alt="${ch.name}">
-          <p class="eyebrow">☀️ THỬ THÁCH MỖI NGÀY • ${ch.name.toUpperCase()}</p>
+          <p class="eyebrow">☀️ BÀI HÔM NAY • ${ch.name.toUpperCase()}</p>
           <h2>${dailyRun.score >= 8 ? "Tuyệt vời! " + ch.name + " tỏa sáng hôm nay!" : "Hoàn thành mục tiêu hôm nay!"}</h2>
-          <div class="result-score-big">${dailyRun.score} / 10</div>
-          <p style="color:var(--muted);font-weight:700;">Chuỗi ngày liên tiếp: <strong>${prof.dailyStreak} ngày</strong> ${dailyRun.stars ? `• Nhận +${dailyRun.stars} sao!` : ""}</p>
-          ${vsResultBox("Thử thách 10 câu mỗi ngày", dailyRun.score, 10, rivalObj, "daily", "today")}
+          <div class="result-score-big">${dailyRun.score} / ${tong}</div>
+          <p style="color:var(--muted);font-weight:700;">Hôm nay thế là đủ rồi, mai gặp lại nhé! Chuỗi của em: <strong>${lich.chuoi(prof.ngayHoc).dem} ngày</strong>${dailyRun.stars ? `, nhận ${dailyRun.stars} sao` : ""}.</p>
+          ${vsResultBox("Bài hôm nay", dailyRun.score, tong, rivalObj, "daily", "today")}
           <div class="result-actions">
-            <button type="button" class="btn-primary" data-action="start-daily">Luyện thêm 10 câu</button>
-            <button type="button" class="btn-secondary" data-nav="compare">Bảng thi đua</button>
+            <button type="button" class="btn-primary" data-nav="truyenky">${window.PhieuLuu.truyen(prof.phieuLuu, prof.ngayHoc).moi ? "Đọc đoạn mới" : "Đọc truyện"}</button>
+            <button type="button" class="btn-secondary" data-nav="khuvuon">Xem cây lớn</button>
             <button type="button" class="btn-secondary" data-action="back-home">Về vườn</button>
           </div>
         </section>
       `;
     }
-    return playScreen("daily", { ten: "10 câu hôm nay" });
+    return playScreen("daily", { ten: "Bài hôm nay" });
   }
 
   // ==================== COMPARISON DASHBOARD ====================
@@ -1408,8 +1444,8 @@
     const bAcc = accuracyOf(bProf);
     const maxStars = Math.max(10, cProf.stars, bProf.stars);
 
-    const cMathDone = courses.math.modules.filter((m) => cProf.completedModules.includes(m.id)).length;
-    const bMathDone = courses.math.modules.filter((m) => bProf.completedModules.includes(m.id)).length;
+    const cMathDone = cacChang("math").filter((m) => cProf.completedModules.includes(m.id)).length;
+    const bMathDone = cacChang("math").filter((m) => bProf.completedModules.includes(m.id)).length;
     const cVietDone = courses.vietnamese.modules.filter((m) => cProf.completedModules.includes(m.id)).length;
     const bVietDone = courses.vietnamese.modules.filter((m) => bProf.completedModules.includes(m.id)).length;
     const cExamDone = Object.keys(cProf.examScores).length;
@@ -1417,7 +1453,7 @@
 
     const rows = [];
     if (compareFilter === "all" || compareFilter === "math") {
-      courses.math.modules.forEach((m) => {
+      cacChang("math").forEach((m) => {
         const cs = cProf.bestScores[m.id];
         const bs = bProf.bestScores[m.id];
         rows.push({
@@ -1544,9 +1580,9 @@
             <h3 class="c-cherry">🍒 Cherry</h3>
             <div class="compare-metrics">
               <div class="metric-box"><strong class="c-cherry">⭐ ${cProf.stars}</strong><small>Tổng số sao</small></div>
-              <div class="metric-box"><strong>${cProf.completedModules.length}/${Object.values(courses).reduce((s, c) => s + c.modules.length, 0)}</strong><small>Chặng hoàn thành</small></div>
+              <div class="metric-box"><strong>${cProf.completedModules.filter((id) => changMap.has(id)).length}/${changMap.size}</strong><small>Chặng hoàn thành</small></div>
               <div class="metric-box"><strong>${cAcc}%</strong><small>Độ chính xác</small></div>
-              <div class="metric-box"><strong>${cProf.dailyStreak} ngày</strong><small>Chuỗi luyện</small></div>
+              <div class="metric-box"><strong>${lich.chuoi(cProf.ngayHoc).dem} ngày</strong><small>Chuỗi luyện</small></div>
             </div>
             <button type="button" class="btn-primary" style="margin-top:12px;width:100%;background:var(--cherry);box-shadow:0 4px 0 var(--cherry-dark);" data-character="cherry">Chọn vai Cherry</button>
           </div>
@@ -1558,9 +1594,9 @@
             <h3 class="c-berry">🫐 Berry</h3>
             <div class="compare-metrics">
               <div class="metric-box"><strong class="c-berry">⭐ ${bProf.stars}</strong><small>Tổng số sao</small></div>
-              <div class="metric-box"><strong>${bProf.completedModules.length}/${Object.values(courses).reduce((s, c) => s + c.modules.length, 0)}</strong><small>Chặng hoàn thành</small></div>
+              <div class="metric-box"><strong>${bProf.completedModules.filter((id) => changMap.has(id)).length}/${changMap.size}</strong><small>Chặng hoàn thành</small></div>
               <div class="metric-box"><strong>${bAcc}%</strong><small>Độ chính xác</small></div>
-              <div class="metric-box"><strong>${bProf.dailyStreak} ngày</strong><small>Chuỗi luyện</small></div>
+              <div class="metric-box"><strong>${lich.chuoi(bProf.ngayHoc).dem} ngày</strong><small>Chuỗi luyện</small></div>
             </div>
             <button type="button" class="btn-primary" style="margin-top:12px;width:100%;background:var(--berry);box-shadow:0 4px 0 var(--berry-dark);" data-character="berry">Chọn vai Berry</button>
           </div>
@@ -1571,7 +1607,7 @@
         <h3 style="font-family:var(--font-display);margin:0;">📊 Biểu đồ tiến độ song song</h3>
         ${[
           { name: "⭐ Tổng số sao", c: cProf.stars, b: bProf.stars, max: maxStars, suffix: " sao" },
-          { name: "🧮 Toán lớp 3 (8 chặng)", c: cMathDone, b: bMathDone, max: 8, suffix: "/8" },
+          { name: "🧮 Toán lớp 3 (9 chặng)", c: cMathDone, b: bMathDone, max: 9, suffix: "/9" },
           { name: "📖 Tiếng Việt lớp 3 (8 chặng)", c: cVietDone, b: bVietDone, max: 8, suffix: "/8" },
           { name: "🔤 Tiếng Anh lớp 3 (20 Unit)", c: courses.english.modules.filter((m) => cProf.completedModules.includes(m.id)).length, b: courses.english.modules.filter((m) => bProf.completedModules.includes(m.id)).length, max: 20, suffix: "/20" },
           { name: `📝 Đề ôn và kiểm tra (${EXAMS.length} đề)`, c: cExamDone, b: bExamDone, max: EXAMS.length, suffix: `/${EXAMS.length}` }
@@ -2138,6 +2174,7 @@
               <span class="pill-stat" style="font-size:12px;">${g.subject}</span>
             </div>
             <h3>${esc(g.title)}</h3>
+            ${TUAN_TRO[g.id] && !lich.daToi("math", TUAN_TRO[g.id]) && lich.luc().ky === 1 ? '<p class="lh-ghi">Bài của học kì II, chơi thử trước cũng được</p>' : ""}
             <p style="margin:0;font-size:14.5px;color:var(--muted);">${formatBoldLead(g.desc)}</p>
             <div class="exam-scores-row" style="margin-top:6px;">
               <span class="c-cherry">🍒 ${cs !== undefined ? cs + " " + g.unit : "Chưa chơi"}</span>
@@ -2610,17 +2647,19 @@
   function beginDaily() {
     const prof = currentProfile();
     const today = localDateKey();
+    if (prof.ngayHoc.includes(today)) { screen = "home"; render(); showToast(currentChar().name + " đã xong bài hôm nay. Mai gặp lại nhé!"); return; }
     if (prof.dailySession && prof.dailySession.date === today && Array.isArray(prof.dailySession.ids)) {
       const allMap = new Map();
       Object.values(courses).forEach((c) => c.modules.forEach((m) => m.questions.forEach((q) => {
         allMap.set(q.id, { ...q, moduleId: m.id, moduleRemember: m.remember, subject: c.title + " 3", moduleTitle: m.title, context: q.context || "" });
       })));
-      const qs = tronNgay(prof.dailySession.ids.map((id) => allMap.get(id)).filter(Boolean), today);
-      if (qs.length === 10) {
+      const vai = prof.dailySession.vai || [];
+      const qs = tronNgay(prof.dailySession.ids.map((id) => allMap.get(id)).filter(Boolean), today).map((q, i) => ({ ...q, vai: vai[i] }));
+      if (qs.length && qs.length === prof.dailySession.ids.length) {
         dailyRun = {
           ...freshDailyRun(),
           questions: qs,
-          index: Math.min(9, Math.max(0, prof.dailySession.index || 0)),
+          index: Math.min(qs.length - 1, Math.max(0, prof.dailySession.index || 0)),
           score: Math.max(0, prof.dailySession.score || 0),
           selected: Number.isInteger(prof.dailySession.selected) ? prof.dailySession.selected : -1,
           checked: Boolean(prof.dailySession.checked)
@@ -2632,23 +2671,19 @@
         return;
       }
     }
-    const pick5 = (cId) => {
-      const all = courses[cId].modules.flatMap((m) => m.questions.map((q) => ({
-        ...q, moduleId: m.id, moduleRemember: m.remember, subject: courses[cId].title + " 3", moduleTitle: m.title, context: q.context || ""
-      })));
-      if (!window.DocTo.coAnh()) all.splice(0, all.length, ...all.filter((q) => !q.nghe));
-      let avail = all.filter((q) => !prof.dailySeen.includes(q.id));
-      if (avail.length < 5) {
-        const ids = new Set(all.map((q) => q.id));
-        prof.dailySeen = prof.dailySeen.filter((id) => !ids.has(id));
-        avail = all;
-      }
-      return shuffled(avail).slice(0, 5);
-    };
-    const m5 = pick5("math").slice(0, 4), v5 = pick5("vietnamese").slice(0, 3), e5 = pick5("english").slice(0, 3);
-    const ordered = [m5[0], v5[0], e5[0], m5[1], v5[1], e5[1], m5[2], v5[2], e5[2], m5[3]];
-    prof.dailySeen = [...new Set([...prof.dailySeen, ...ordered.map((q) => q.id)])];
-    dailyRun = { ...freshDailyRun(), questions: tronNgay(ordered, today) };
+    // Chỉ lấy câu của nội dung lớp đã học tới trong học kì này, xét tuần của từng câu.
+    const kho = [], on = [];
+    Object.values(courses).forEach((c) => c.modules.forEach((m) => m.questions.forEach((q) => {
+      const tu = KH.tuanCau(q, m);
+      if (!lich.daToi(c.id, tu) || (q.nghe && !window.DocTo.coAnh())) return;
+      const x = { id: q.id, mon: c.id, tu, kho: q.level === "Thử thách", q: { ...q, moduleId: m.id, moduleRemember: m.remember, subject: c.title + " 3", moduleTitle: m.title, context: q.context || "" } };
+      kho.push(x);
+      if (prof.cauSai[q.id] && lich.denHen(prof.cauSai[q.id])) on.push(x);
+    })));
+    on.sort((a, b) => prof.cauSai[a.id].t - prof.cauSai[b.id].t);
+    const chon = lich.lapBai({ kho, on, daGap: prof.daGap });
+    prof.daGap = [...prof.daGap, ...chon.map((x) => x.id)].slice(-Math.min(600, Math.floor(kho.length * 0.7)));
+    dailyRun = { ...freshDailyRun(), questions: tronNgay(chon.map((x) => ({ ...x.q, vai: x.vai })), today) };
     saveDailySession();
     screen = "daily";
     render();
@@ -2658,6 +2693,7 @@
     currentProfile().dailySession = {
       date: localDateKey(),
       ids: dailyRun.questions.map((q) => q.id),
+      vai: dailyRun.questions.map((q) => q.vai || "tron"),
       index: dailyRun.index,
       score: dailyRun.score,
       selected: dailyRun.selected,
@@ -2718,24 +2754,47 @@
     const prof = currentProfile();
     const today = localDateKey();
     if (dailyRun.score > prof.dailyBestScore) prof.dailyBestScore = dailyRun.score;
-    if (prof.dailyCompletedDate !== today) {
-      const y = new Date();
-      y.setDate(y.getDate() - 1);
-      prof.dailyStreak = prof.dailyCompletedDate === localDateKey(y) ? prof.dailyStreak + 1 : 1;
+    if (!prof.ngayHoc.includes(today)) {
+      prof.ngayHoc = lich.themNgay(prof.ngayHoc);
+      prof.dailyStreak = lich.chuoi(prof.ngayHoc).dem;
       prof.dailyCompletedDate = today;
-      dailyRun.stars = 3 + (dailyRun.score === 10 ? 2 : 0);
+      dailyRun.stars = 3 + (dailyRun.score === dailyRun.questions.length ? 2 : 0);
       prof.stars += dailyRun.stars;
     } else {
       dailyRun.stars = 1;
       prof.stars += 1;
     }
     prof.dailySession = null;
-    logHistory("daily", "daily", "Thử thách 10 câu mỗi ngày", dailyRun.score, 10, dailyRun.stars);
+    logHistory("daily", "daily", "Bài hôm nay", dailyRun.score, dailyRun.questions.length, dailyRun.stars);
     saveState();
     dailyRun.finished = true;
     playVoice("reward");
     launchConfetti();
     render();
+  }
+
+  // Đỉnh Mây (nang-cao.js): bài khó, tiến độ lưu trong hồ sơ của từng bé.
+  const khungChung = {
+    luu: () => saveState(), nut: ["btn-primary", "btn-secondary"], phim: "decimal", docNut: window.DocTo.nut, ngayHoc: () => currentProfile().ngayHoc,
+    tenNha: "Về vườn", veNha: () => { screen = "home"; render(); },
+    congSao: (n) => { currentProfile().stars += n; saveState(); syncHeader(); },
+    am: (k) => playVoice(k === "dung" ? "correct" : k === "sai" ? "wrong" : "reward"), mung: () => launchConfetti()
+  };
+  function veNangCao() { window.NangCao.mount(appView, { ...khungChung, kho: () => currentProfile().nangCao }); }
+  // Truyện dài kì và trùm cuối tuần (phieu-luu.js). vao: vừa mở màn này, khác với vẽ lại khi đổi bé.
+  function vePhieuLuu(vao) {
+    window.PhieuLuu.mount(appView, {
+      ...khungChung, kho: () => currentProfile().phieuLuu, lamBai: 'data-action="start-daily"', sauVe: () => window.DocTruyen.sau(),
+      ke: (khoa, d) => ({ nut: window.DocTruyen.tao(khoa, { ngu: "vi", ten: d.ten, doan: d.doan }, true), chu: (i) => window.DocTruyen.chu(khoa, i) })
+    }, vao ? (screen === "trum" ? "trum" : "truyen") : undefined);
+  }
+  // Khu vườn của từng bé (vuon.js).
+  function veVuon(vao) {
+    window.Vuon.mount(appView, {
+      ...khungChung, kho: () => currentProfile().vuon, ten: () => currentChar().name, sao: () => currentProfile().stars,
+      trumDaHa: () => window.PhieuLuu.trumDaHa(currentProfile().phieuLuu), chuong: () => window.PhieuLuu.chuongXong(currentProfile().phieuLuu),
+      tenCao: () => currentProfile().phieuLuu.ten || window.TRUYEN_KY.ban.macDinh, baiKho: () => Object.values(currentProfile().nangCao.bai || {}).filter((b) => b.s).length
+    }, vao);
   }
 
   let manTruoc = "";
@@ -2753,6 +2812,9 @@
     else if (screen === "compare") appView.innerHTML = compareTemplate();
     else if (screen === "fun") appView.innerHTML = funTemplate();
     else if (screen === "game") appView.innerHTML = gameTemplate();
+    else if (screen === "nangcao") veNangCao();
+    else if (screen === "truyenky" || screen === "trum") vePhieuLuu(manTruoc !== screen);
+    else if (screen === "khuvuon") veVuon(manTruoc !== screen);
     else appView.innerHTML = homeTemplate();
     window.TrangChu.trangTri(appView, screen);
     window.HocLieu.sau(appView);
@@ -2761,13 +2823,19 @@
     // Chỉ cuộn lên đầu khi sang màn mới hoặc câu mới, không cuộn mỗi lần chọn đáp án.
     const r = RUNS[screen] && RUNS[screen]();
     const man = screen + (r ? ":" + (r.finished ? "xong" : r.index) + ":" + (r.moduleId || r.examId || "") : "");
-    if (!giuCho && man !== manTruoc) { window.scrollTo({ top: 0, behavior: "auto" }); window.DocTo.dung(); }
+    if (!giuCho && man !== manTruoc) { if (screen !== "truyenky") window.scrollTo({ top: 0, behavior: "auto" }); window.DocTo.dung(); }
     const dangHoi = r && !r.finished && !r.checked && r.questions[r.index];
     nhac.update(Boolean(dangHoi) && !dangHoi.nghe, dangHoi ? dangHoi.id : "");
     if (man !== manTruoc) tatTieng();
     if (man !== manTruoc && r && !r.finished && r.questions[r.index] && r.questions[r.index].nghe) window.DocTo.docAnh(r.questions[r.index].nghe);
     manTruoc = man;
   }
+
+  // Đổi lịch học, hoặc mở lại app khi đã sang ngày mới, thì vẽ lại trang có nội dung theo lịch.
+  let ngayVe = localDateKey();
+  const veLai = () => { ngayVe = localDateKey(); if (["home", "causai", "baihoc"].includes(screen)) render(true); };
+  KH.veLai = () => { kyHome = 0; nhomAnh = null; changHome = null; veLai(); };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && ngayVe !== localDateKey()) veLai(); });
 
   // Cổng để các tệp hoc-lieu.js, dong-bo.js dùng chung hồ sơ và hiệu ứng.
   window.SaoApp = {
@@ -2778,7 +2846,7 @@
     hoSoCua: (id) => store.profiles[id],
     napHoSo: (id, x) => {
       store.profiles[id] = sanitizeProfile(x);
-      dauHoSo[id] = JSON.stringify({ ...store.profiles[id], capNhat: 0 });
+      dauHoSo[id] = dauCua(store.profiles[id]);
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (_err) {}
       syncHeader();
       if (["home", "compare", "causai"].includes(screen)) render(true);
@@ -2825,6 +2893,7 @@
     if (btn.dataset.hl || btn.dataset.doc || btn.dataset.ta || btn.dataset.en || btn.dataset.w || btn.dataset.db && !RUNS[screen]) return;
     if ((btn.dataset.run || btn.dataset.db) && RUNS[screen]) { xuLyBai(btn); return; }
     if (btn.dataset.nhomAnh !== undefined) { nhomAnh = Number(btn.dataset.nhomAnh); changHome = null; render(true); return; }
+    if (btn.dataset.ky) { kyHome = Number(btn.dataset.ky); nhomAnh = null; changHome = null; render(true); return; }
     if (btn.dataset.mon) { monHome = btn.dataset.mon; changHome = null; render(true); return; }
     if (btn.dataset.chang) { if (changHome === btn.dataset.chang) { openModule(changHome); return; } changHome = btn.dataset.chang; render(true); const el = appView.querySelector(`[data-chang="${changHome}"]`); if (el) el.focus({ preventScroll: true }); if (window.innerWidth < 760) appView.querySelector(".chang").scrollIntoView({ block: "nearest", behavior: "smooth" }); return; }
     if (btn.dataset.thi) { openExam(btn.dataset.thi, true); return; }
@@ -2838,7 +2907,7 @@
     }
     if (btn.dataset.nav) {
       const dest = btn.dataset.nav;
-      navigateSafely(() => { window.HocLieu.veDau(dest); screen = dest === "tudien" ? "tienganh" : dest; manTruoc = ""; render(); });
+      navigateSafely(() => { window.HocLieu.veDau(dest); window.NangCao.veDau(); screen = dest === "tudien" ? "tienganh" : dest; manTruoc = ""; render(); });
       return;
     }
     if (btn.dataset.character) {
