@@ -127,7 +127,7 @@ button, summary { -webkit-tap-highlight-color: transparent; touch-action: manipu
 .db-noi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px clamp(14px, 5vw, 52px); } .db-noi > div { display: grid; gap: 10px; } .db-noi-o { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 8px 14px; border: 3px solid var(--accent-border); border-radius: 19px; background: #fff; color: var(--ink); font: 700 1.05rem/1.35 var(--font-body); text-align: left; } .db-noi-o.chon { background: var(--nang); border-color: #dfa106; } .db-noi-o.da { border-color: var(--c); } .db-noi-o.da i { background: var(--c); } .db-noi-o.dung { background: var(--good-soft); border-color: var(--good); } .db-noi-o.sai { background: var(--bad-soft); border-color: var(--bad); } .db-nhac { margin: 12px 0 0; font-weight: 700; color: var(--muted); }
 
 /* ---------- Kết quả, sổ câu sai ---------- */
-.result-card { border: 0; border-radius: 34px; background: #fff; box-shadow: var(--shadow-card); } .result-avatar { width: 150px; height: 150px; border-radius: 50%; border: 6px solid var(--nang); object-fit: cover; } .result-score-big { font-family: var(--font-display); color: var(--accent-dark); } .vs-mini-box { border: 0; background: var(--surface-soft); border-radius: 24px; }
+.result-card { border: 0; border-radius: 34px; background: #fff; box-shadow: var(--shadow-card); } .result-avatar { width: 150px; height: 150px; border-radius: 50%; border: 6px solid var(--nang); object-fit: cover; } .result-score-big { font-family: var(--font-display); color: var(--accent-dark); }
 .xem-lai, .sai-ds { display: grid; gap: 10px; text-align: left; margin: 18px 0; } .xem-lai details, .sai-ds details { border-radius: 20px; background: #fff; padding: 0 20px; } .xem-lai details { background: var(--surface-soft); } .sai-ds summary, .xem-lai summary { min-height: 60px; padding: 14px 0; font-weight: 700; cursor: pointer; } .sai-ds summary span { display: inline-grid; vertical-align: top; width: calc(100% - 26px); } .sai-ds small { color: var(--muted); font-weight: 700; } .sai-ds details > p, .xem-lai details > p { margin: 0 0 12px; }
 .trong { display: grid; justify-items: center; gap: 12px; padding: 30px; border-radius: 34px; background: #fff; text-align: center; } .trong img { height: 240px; width: auto; }
 
@@ -276,4 +276,4 @@ body:not(.co-giong-anh) .nghe-to { display: none; }
 .tram b em { display: block; font-size: .8rem; font-style: normal; font-weight: 700; opacity: .85; } .tram.chua-toi .canh { fill: #e6dfe6; } .tram.chua-toi .nhuy { fill: #8b7a90; }
 .de-thi .lh-gap > div { display: grid; }
 .hero + .lh { margin-top: 30px; }
-.lh + .pl-ba { margin-top: 34px; } .pl-ba + .nc-moi { margin-top: 24px; }
+.lh + .pl-ba { margin-top: 34px; } .pl-ba + .vc-nha, .vc-nha + .nc-moi { margin-top: 24px; }

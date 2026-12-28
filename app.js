@@ -137,6 +137,7 @@
       nangCao: {},
       phieuLuu: {},
       vuon: {},
+      nhatKy: {},
       capNhat: 0,
       totalAnswered: 0,
       totalCorrect: 0,
@@ -145,6 +146,20 @@
   }
 
   const doiTuong = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+
+  // Bản cũ chưa có sổ ghi hằng ngày: dựng lại từ lịch sử 40 lượt gần nhất để báo cáo tuần đầu tiên đã có số liệu.
+  function soTuLichSu(ls) {
+    const n = {}, ds = Array.isArray(ls) ? ls.slice(0, 40) : [];
+    ds.forEach((h) => {
+      const at = new Date((h && h.at) || NaN); if (Number.isNaN(at.getTime())) return;
+      const o = n[lich.so(at)] ||= {}, tong = Number(h.total), dung = Number(h.score);
+      if (h.type === "game") { const v = o.v ||= {}; v.choi = (v.choi || 0) + 1; }
+      else if (tong > 0 && dung >= 0 && dung <= tong) { const id = h.type === "module" ? h.refId : "khac", x = (o.c ||= {})[id] ||= [0, 0]; x[0] += tong; x[1] += dung; }
+    });
+    // Đủ 40 lượt nghĩa là ngày xa nhất có thể bị cắt mất vài lượt, nên bỏ ngày đó.
+    if (ds.length >= 40) delete n[Math.min(...Object.keys(n).map(Number))];
+    return window.BaoCao.sach({ n });
+  }
 
   function sanitizeProfile(raw) {
     const base = emptyProfile();
@@ -176,6 +191,7 @@
       nangCao: doiTuong(raw.nangCao),
       phieuLuu: doiTuong(raw.phieuLuu),
       vuon: doiTuong(raw.vuon),
+      nhatKy: raw.nhatKy ? window.BaoCao.sach(raw.nhatKy) : soTuLichSu(raw.history),
       capNhat: Number.isFinite(raw.capNhat) ? raw.capNhat : 0,
       totalAnswered: Number.isFinite(raw.totalAnswered) ? Math.max(0, raw.totalAnswered) : 0,
       totalCorrect: Number.isFinite(raw.totalCorrect) ? Math.max(0, raw.totalCorrect) : 0,
@@ -222,7 +238,7 @@
   }
 
   const store = readState();
-  document.getElementById("mainNav").innerHTML = [["home", "Vườn học", "vuon"], ["baihoc", "Bài học", "baihoc"], ["sodo", "Sơ đồ tư duy", "sodo"], ["loivan", "Toán lời văn", "loivan"], ["vietvan", "Viết văn", "vietvan"], ["causai", "Câu sai", "causai"], ["tips", "Mẹo hay", "meohay"], ["stories", "Truyện đọc", "truyen"], ["fun", "Vui học", "vuihoc"], ["compare", "Thi đua", "thidua"]].flatMap((x) => (x[0] === "causai" ? [["tienganh", "Tiếng Anh", "tienganh"], x] : [x])).map(([k, t, i]) => `<button class="nav-pill" type="button" data-nav="${k}">${window.BieuTuong.ve(i)}<span>${t}</span></button>`).join("");
+  document.getElementById("mainNav").innerHTML = [["home", "Vườn học", "vuon"], ["baihoc", "Bài học", "baihoc"], ["sodo", "Sơ đồ tư duy", "sodo"], ["loivan", "Toán lời văn", "loivan"], ["vietvan", "Viết văn", "vietvan"], ["causai", "Câu sai", "causai"], ["tips", "Mẹo hay", "meohay"], ["stories", "Truyện đọc", "truyen"], ["fun", "Vui học", "vuihoc"], ["chung", "Công viên", "congvien"]].flatMap((x) => (x[0] === "causai" ? [["tienganh", "Tiếng Anh", "tienganh"], x] : [x])).map(([k, t, i]) => `<button class="nav-pill" type="button" data-nav="${k}">${window.BieuTuong.ve(i)}<span>${t}</span></button>`).join("");
   const appView = document.getElementById("appView");
   const starCountEl = document.getElementById("starCount");
   const headerAvatarEl = document.getElementById("headerAvatar");
@@ -245,6 +261,7 @@
   (window.CONVENIENT_MATH || []).forEach((q, i) => { if (!q.id) q.id = "ct-" + i; });
   const traCau = new Map();
   Object.values(courses).forEach((c) => c.modules.forEach((m) => m.questions.forEach((q) => traCau.set(q.id, { q, m, c }))));
+  const tinhNhanh = new Set((window.CONVENIENT_MATH || []).map((q) => q.id));
   (window.CONVENIENT_MATH || []).forEach((q) => traCau.set(q.id, { q, m: courses.math.modules[0], c: courses.math }));
   const TEN_NGAN = { "m-numbers-1000": "Số đến 1 000", "m-tables": "Nhân, chia", "m-shapes": "Hình học", "m-shapes@2": "Chu vi, diện tích", "m-multiply-divide": "Xưởng nhân chia", "m-measure": "Đo lường", "m-10000": "Số đến 10 000", "m-100000": "Số đến 100 000", "m-time-data": "Đồng hồ, tiền", "v-experiences": "Trải nghiệm", "v-school": "Cổng trường", "v-family": "Mái nhà", "v-community": "Cộng đồng", "v-nature": "Thiên nhiên", "v-life-lessons": "Bài học hay", "v-country": "Đất nước", "v-earth": "Trái Đất" };
   /* Chặng theo học kì. Chặng Toán nào lẫn câu của kì khác thì bỏ các câu đó ra;
@@ -509,11 +526,14 @@
     return Object.keys(o).length ? o : undefined;
   };
   const dauCua = (p) => JSON.stringify(gonHoSo({ ...p, capNhat: 0 })) || "";
-  const dauHoSo = {};
-  ["cherry", "berry"].forEach((id) => { dauHoSo[id] = dauCua(store.profiles[id]); });
+  const dauHoSo = {}, saoCu = {};
+  ["cherry", "berry"].forEach((id) => { dauHoSo[id] = dauCua(store.profiles[id]); saoCu[id] = store.profiles[id].stars; });
   function saveState() {
     ["cherry", "berry"].forEach((id) => {
-      const p = store.profiles[id], dau = dauCua(p);
+      const p = store.profiles[id];
+      // Mọi chỗ cộng sao đều lưu qua đây, nên ghi số sao mới vào sổ hằng ngày tại một chỗ này.
+      window.BaoCao.sao(p.nhatKy, p.stars - saoCu[id]); saoCu[id] = p.stars;
+      const dau = dauCua(p);
       if (dauHoSo[id] !== undefined && dauHoSo[id] !== dau) { p.capNhat = Date.now(); if (window.DongBo) window.DongBo.luu(id); }
       dauHoSo[id] = dau;
     });
@@ -538,6 +558,7 @@
       const isActive = (target === "home" && ["home", "lesson", "exam", "daily"].includes(screen)) ||
                        (target === "baihoc" && ["baihoc", "knowledge"].includes(screen)) ||
                        (target === "causai" && ["causai", "sai"].includes(screen)) ||
+                       (target === "chung" && screen === "compare") ||
                        (target === "fun" && ["fun", "game", "kheotay", "bangnhan"].includes(screen)) ||
                        target === screen;
       btn.classList.toggle("active", isActive);
@@ -666,7 +687,7 @@
     if (isActivityInProgress()) {
       openConfirm(
         "Em muốn rời thử thách đang làm?",
-        "Nếu rời bây giờ, lượt đang làm dở sẽ chưa được lưu vào bảng thi đua của " + currentChar().name + ".",
+        "Nếu rời bây giờ, lượt đang làm dở sẽ chưa được lưu cho " + currentChar().name + ".",
         () => {
           clearGameTimer();
           fn();
@@ -1197,12 +1218,15 @@
       </section></div></div>`;
   }
 
+  // Bài trên lịch của một câu: câu chu vi, diện tích thuộc chặng tách riêng ở học kì II; câu tính nhanh không thuộc bài nào.
+  const baiCua = ({ q, m }) => (tinhNhanh.has(q.id) ? "khac" : m.id === "m-shapes" && lich.kyCua(KH.tuanCau(q, m)) === 2 ? "m-shapes@2" : m.id);
   // Ghi nhận một câu trả lời: tổng số câu và sổ câu sai. Câu sai hẹn quay lại sau 1, 3, 7, 21 ngày; đúng đủ bốn lần thì rời sổ.
   function ghiCau(q, ok) {
     const prof = currentProfile();
     prof.totalAnswered += 1;
     if (ok) prof.totalCorrect += 1;
-    if (!q.id || !traCau.has(q.id)) return;
+    const o = traCau.get(q.id); window.BaoCao.ghi(prof.nhatKy, o ? baiCua(o) : "khac", ok);
+    if (!o) return;
     const c = prof.cauSai[q.id];
     if (!ok) prof.cauSai[q.id] = { n: (c ? c.n : 0) + 1, dung: 0, t: Date.now(), ...lich.hen({}, false) };
     else if (c) { const h = lich.hen(c, true); if (h) Object.assign(c, h); else delete prof.cauSai[q.id]; }
@@ -1265,46 +1289,9 @@
     return `<section class="result-card"><img class="result-avatar" src="${currentChar().image}" alt=""><h2>${saiRun.score === saiRun.questions.length ? "Sửa đúng hết rồi!" : "Em đã sửa xong lượt này"}</h2><div class="result-score-big">${saiRun.score} / ${saiRun.questions.length}</div><p>${con ? `Trong sổ còn ${con} câu của kì này. Câu làm đúng sẽ quay lại sau vài ngày để em nhớ lâu.` : "Sổ câu sai đã trống. Giỏi quá!"}</p><div class="result-actions">${con ? '<button type="button" class="btn-primary" data-action="start-sai">Sửa tiếp</button>' : ""}<button type="button" class="btn-secondary" data-nav="causai">Xem sổ câu sai</button><button type="button" class="btn-secondary" data-action="back-home">Về vườn</button></div></section>`;
   }
 
-  function vsResultBox(label, myScore, total, rivalScoreObj, rematchAttr, rematchVal) {
-    const ch = currentChar();
-    const rv = otherChar();
-    const rvScore = rivalScoreObj ? rivalScoreObj.score : null;
-    const rvTotal = rivalScoreObj && rivalScoreObj.total ? rivalScoreObj.total : total;
-    let verdict = "";
-    if (rvScore === null) {
-      verdict = `${rv.emoji} ${rv.name} chưa thử sức ở mục này. Đổi lượt để ${rv.name} thi xem ai cao điểm hơn nhé!`;
-    } else if (myScore > rvScore) {
-      verdict = `🎉 ${ch.name} đang dẫn trước ${rv.name} (+${myScore - rvScore} điểm)!`;
-    } else if (myScore < rvScore) {
-      verdict = `💪 ${rv.name} đang giữ kỉ lục ${rvScore}/${rvTotal}. Cố lên, sắp đuổi kịp rồi!`;
-    } else {
-      verdict = `🤝 Hai bạn đang hòa nhau cực kì sát nút (${myScore}/${total})!`;
-    }
-    return `
-      <div class="vs-mini-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <strong>🏆 So sánh nhanh: ${esc(label)}</strong>
-          <small style="font-weight:800;color:var(--muted);">${verdict}</small>
-        </div>
-        <div class="vs-mini-grid">
-          <div class="vs-pill">
-            <strong class="${ch.colorClass}">${ch.emoji} ${ch.name} (lượt này)</strong>
-            <span class="${ch.colorClass}">${myScore} / ${total}</span>
-          </div>
-          <div style="font-family:var(--font-display);font-weight:800;font-size:20px;color:var(--muted);">VS</div>
-          <div class="vs-pill">
-            <strong class="${rv.colorClass}">${rv.emoji} ${rv.name} (kỉ lục)</strong>
-            <span class="${rv.colorClass}">${rvScore !== null ? `${rvScore} / ${rvTotal}` : "Chưa thi"}</span>
-          </div>
-        </div>
-        <div style="margin-top:12px;text-align:center;">
-          <button type="button" class="btn-candy" data-rematch-type="${rematchAttr}" data-rematch-id="${esc(rematchVal)}">
-            ⇄ Đổi lượt cho ${rv.emoji} ${rv.name} thử cùng thử thách này!
-          </button>
-        </div>
-      </div>
-    `;
-  }
+  // Hai bé cùng góp sao dựng công viên chung (viec-chung.js).
+  const haiBe = () => ["cherry", "berry"].map((id) => ({ id, ten: CHARACTERS[id].name, so: store.profiles[id].nhatKy }));
+  const gopChung = (sao, kieu, id) => window.ViecChung.sauBai(haiBe(), sao, currentChar().name, otherChar().name, [kieu, id]);
 
   function lessonTemplate() {
     const mod = currentModule();
@@ -1342,10 +1329,10 @@
         <p style="color:var(--muted);font-weight:700;">
           ${quiz.rewardStars ? `⭐ Nhận thêm +${quiz.rewardStars} sao thưởng!` : passed ? "Chặng này đã hoàn thành xuất sắc!" : `Đạt từ 70% (${Math.ceil(total * 0.7)}/${total} câu) để đánh dấu hoàn thành chặng nhé!`}
         </p>
-        ${vsResultBox(mod.title, quiz.score, total, otherProfile().bestScores[mod.id], "module", mod.id)}
+        ${gopChung(quiz.rewardStars, "module", mod.id)}
         <div class="result-actions">
           <button type="button" class="btn-primary" data-action="retry-module">Luyện 20 câu mới</button>
-          <button type="button" class="btn-secondary" data-nav="compare">Bảng thi đua</button>
+          <button type="button" class="btn-secondary" data-nav="chung">Vào công viên</button>
           <button type="button" class="btn-secondary" data-action="back-home">Về vườn</button>
         </div>
       </section>
@@ -1398,12 +1385,12 @@
           <p class="eyebrow">${exam.icon} ${esc(exam.title.toUpperCase())}</p>
           <h2>${pct >= 80 ? "Tuyệt đỉnh! " + ch.name + " làm bài quá giỏi!" : ch.name + " đã hoàn thành bài kiểm tra!"}</h2>
           <div class="result-score-big">${examRun.score} / ${total} (${pct}%)</div>
-          <p style="color:var(--muted);font-weight:700;">${examRun.stars ? `⭐ Nhận thưởng +${examRun.stars} sao!` : "Kết quả đã được cập nhật vào bảng thi đua!"}</p>
+          <p style="color:var(--muted);font-weight:700;">${examRun.stars ? `⭐ Nhận thưởng +${examRun.stars} sao!` : "Kết quả đã được lưu."}</p>
           ${examRun.mock ? `<section class="xem-lai"><h3>${examRun.sai.length ? "Xem lại câu chưa đúng" : "Không sai câu nào!"}</h3>${examRun.sai.map((x) => `<details><summary>${esc(chuDe(x.q))}</summary>${x.q.context ? `<p class="reading-box">${esc(x.q.context)}</p>` : ""}${x.q.fig ? `<figure class="hv-khung">${window.HinhVe.ve(x.q.fig)}</figure>` : ""}<p>Em trả lời: ${esc(x.tra)}</p><p>Đáp án: <b>${esc(x.q.options[x.q.answer])}</b></p><p>${esc(x.q.explanation)}</p></details>`).join("")}</section>` : ""}
-          ${vsResultBox(exam.title, examRun.score, total, otherProfile().examScores[exam.id], "exam", exam.id)}
+          ${gopChung(examRun.stars, "exam", exam.id)}
           <div class="result-actions">
             <button type="button" class="btn-primary" data-action="retry-exam">Làm đề mới</button>
-            <button type="button" class="btn-secondary" data-nav="compare">Bảng thi đua</button>
+            <button type="button" class="btn-secondary" data-nav="chung">Vào công viên</button>
             <button type="button" class="btn-secondary" data-action="back-home">Về vườn</button>
           </div>
         </section>
@@ -1416,7 +1403,7 @@
     const ch = currentChar();
     const prof = currentProfile();
     if (dailyRun.finished) {
-      const tong = dailyRun.questions.length, rivalObj = otherProfile().dailyBestScore ? { score: Math.min(tong, otherProfile().dailyBestScore), total: tong } : null;
+      const tong = dailyRun.questions.length;
       return `
         <section class="result-card">
           <img class="result-avatar" src="${ch.image}" alt="${ch.name}">
@@ -1424,7 +1411,7 @@
           <h2>${dailyRun.score >= 8 ? "Tuyệt vời! " + ch.name + " tỏa sáng hôm nay!" : "Hoàn thành mục tiêu hôm nay!"}</h2>
           <div class="result-score-big">${dailyRun.score} / ${tong}</div>
           <p style="color:var(--muted);font-weight:700;">Hôm nay thế là đủ rồi, mai gặp lại nhé! Chuỗi của em: <strong>${lich.chuoi(prof.ngayHoc).dem} ngày</strong>${dailyRun.stars ? `, nhận ${dailyRun.stars} sao` : ""}.</p>
-          ${vsResultBox("Bài hôm nay", dailyRun.score, tong, rivalObj, "daily", "today")}
+          ${gopChung(dailyRun.stars, "daily", "today")}
           <div class="result-actions">
             <button type="button" class="btn-primary" data-nav="truyenky">${window.PhieuLuu.truyen(prof.phieuLuu, prof.ngayHoc).moi ? "Đọc đoạn mới" : "Đọc truyện"}</button>
             <button type="button" class="btn-secondary" data-nav="khuvuon">Xem cây lớn</button>
@@ -1529,21 +1516,12 @@
 
     const tableRowsHtml = rows.map((r) => {
       const fmt = (v, t) => v === null ? "—" : (t ? `${v}/${t}` : `${v}${r.unit}`);
-      let badge = '<span class="winner-pill w-none">Chưa thi</span>';
-      if (r.cVal !== null || r.bVal !== null) {
-        const cv = r.cVal ?? -1;
-        const bv = r.bVal ?? -1;
-        if (cv > bv) badge = '<span class="winner-pill w-cherry">🍒 Cherry dẫn</span>';
-        else if (bv > cv) badge = '<span class="winner-pill w-berry">🫐 Berry dẫn</span>';
-        else badge = '<span class="winner-pill w-tie">🤝 Hòa nhau</span>';
-      }
       return `
         <tr>
           <td><strong>${esc(r.label)}</strong><br><small style="color:var(--muted);">${esc(r.cat)}</small></td>
           <td class="c-cherry" style="font-weight:800;">${fmt(r.cVal, r.cTotal)}</td>
           <td class="c-berry" style="font-weight:800;">${fmt(r.bVal, r.bTotal)}</td>
-          <td>${badge}</td>
-          <td><button type="button" class="btn-secondary" style="padding:5px 10px;font-size:13px;" data-jump-type="${r.actionType}" data-jump-id="${r.actionId}">Thi ngay</button></td>
+          <td><button type="button" class="btn-secondary" style="padding:5px 10px;font-size:13px;" data-jump-type="${r.actionType}" data-jump-id="${r.actionId}">Làm bài</button></td>
         </tr>
       `;
     }).join("");
@@ -1566,18 +1544,18 @@
           </div>
         </div>
       `;
-    }).join("") : '<p style="color:var(--muted);text-align:center;padding:16px;">Chưa có lịch sử thử thách nào. Hãy chọn một chặng hoặc trò chơi để Cherry và Berry bắt đầu thi đua nhé!</p>';
+    }).join("") : '<p style="color:var(--muted);text-align:center;padding:16px;">Chưa có lượt nào. Cherry và Berry chọn một chặng hoặc trò chơi để bắt đầu nhé!</p>';
 
     return `
       <section class="compare-hero">
         <div style="text-align:center;margin-bottom:16px;">
-          <p class="eyebrow">BẢNG THI ĐUA HỌC TẬP LỚP 3</p>
-          <h1 style="font-family:var(--font-display);font-size:30px;margin:4px 0;">🏆 Cherry vs. Berry — Ai gom nhiều sao hơn?</h1>
+          <h1 style="font-family:var(--font-display);font-size:30px;margin:4px 0;">Bảng điểm của Cherry và Berry</h1>
+          <p>Mỗi bé mạnh một phần khác nhau. Bảng này để xem bài nào hai bé có thể chỉ cho nhau.</p>
         </div>
         <div class="compare-arena">
           <div class="compare-player cherry">
             <img src="${CHARACTERS.cherry.image}" alt="Cherry">
-            <h3 class="c-cherry">🍒 Cherry</h3>
+            <h3 class="c-cherry">Cherry</h3>
             <div class="compare-metrics">
               <div class="metric-box"><strong class="c-cherry">⭐ ${cProf.stars}</strong><small>Tổng số sao</small></div>
               <div class="metric-box"><strong>${cProf.completedModules.filter((id) => changMap.has(id)).length}/${changMap.size}</strong><small>Chặng hoàn thành</small></div>
@@ -1587,11 +1565,9 @@
             <button type="button" class="btn-primary" style="margin-top:12px;width:100%;background:var(--cherry);box-shadow:0 4px 0 var(--cherry-dark);" data-character="cherry">Chọn vai Cherry</button>
           </div>
 
-          <div class="vs-badge-big">VS</div>
-
           <div class="compare-player berry">
             <img src="${CHARACTERS.berry.image}" alt="Berry">
-            <h3 class="c-berry">🫐 Berry</h3>
+            <h3 class="c-berry">Berry</h3>
             <div class="compare-metrics">
               <div class="metric-box"><strong class="c-berry">⭐ ${bProf.stars}</strong><small>Tổng số sao</small></div>
               <div class="metric-box"><strong>${bProf.completedModules.filter((id) => changMap.has(id)).length}/${changMap.size}</strong><small>Chặng hoàn thành</small></div>
@@ -1604,7 +1580,7 @@
       </section>
 
       <section class="bar-compare-list">
-        <h3 style="font-family:var(--font-display);margin:0;">📊 Biểu đồ tiến độ song song</h3>
+        <h3 style="font-family:var(--font-display);margin:0;">Đã học tới đâu</h3>
         ${[
           { name: "⭐ Tổng số sao", c: cProf.stars, b: bProf.stars, max: maxStars, suffix: " sao" },
           { name: "🧮 Toán lớp 3 (9 chặng)", c: cMathDone, b: bMathDone, max: 9, suffix: "/9" },
@@ -1615,7 +1591,7 @@
           <div>
             <div class="bar-row-head">
               <span>${row.name}</span>
-              <span><span class="c-cherry">🍒 ${row.c}${row.suffix}</span> • <span class="c-berry">🫐 ${row.b}${row.suffix}</span></span>
+              <span><span class="c-cherry">Cherry ${row.c}${row.suffix}</span> · <span class="c-berry">Berry ${row.b}${row.suffix}</span></span>
             </div>
             <div class="dual-bar">
               <div class="bar-track"><div class="bar-fill-cherry" style="width:${Math.round((row.c / row.max) * 100)}%"></div></div>
@@ -1627,10 +1603,9 @@
 
       <div class="section-heading">
         <div>
-          <p class="eyebrow">SO SÁNH TỪNG THỬ THÁCH</p>
-          <h2>Bảng điểm chi tiết Cherry &amp; Berry</h2>
+          <h2>Điểm cao nhất từng bài</h2>
         </div>
-        <button type="button" class="btn-secondary" data-action="reset-scores" style="font-size:13.5px;">🗑️ Đặt lại bảng thi đua</button>
+        <button type="button" class="btn-secondary" data-action="reset-scores" style="font-size:13.5px;">Xóa điểm, học lại từ đầu</button>
       </div>
 
       <div class="filter-pills">
@@ -1649,10 +1624,9 @@
           <thead>
             <tr>
               <th>Thử thách</th>
-              <th>🍒 Cherry</th>
-              <th>🫐 Berry</th>
-              <th>Kết quả</th>
-              <th>Hành động</th>
+              <th>Cherry</th>
+              <th>Berry</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>${tableRowsHtml}</tbody>
@@ -1660,9 +1634,10 @@
       </div>
 
       <div class="section-heading">
-        <div><p class="eyebrow">NHẬT KÍ THI ĐUA</p><h2>Lịch sử lượt chơi gần đây</h2></div>
+        <div><h2>Các lượt gần đây</h2></div>
       </div>
       <div class="history-list">${historyHtml}</div>
+      <button type="button" class="btn-secondary" data-nav="chung" style="margin-top:18px;">Quay lại công viên</button>
     `;
   }
 
@@ -2491,6 +2466,7 @@
     const stars = gameState.score >= (total ? Math.ceil(total * 0.7) : 50) ? 2 : 1;
     gameState.stars = stars;
     prof.stars += stars;
+    window.BaoCao.viec(prof.nhatKy, "choi");
     logHistory("game", gameState.id, gMeta.title, gameState.score, total, stars);
     saveState();
     playVoice("reward");
@@ -2504,7 +2480,6 @@
     const ch = currentChar();
     if (gameState.finished) {
       const total = gameState.id === "math-race" ? null : gameState.questions.length;
-      const rvObj = otherProfile().gameBestScores[gameState.id];
       return `
         <section class="result-card">
           <img class="result-avatar" src="${ch.image}" alt="${ch.name}">
@@ -2512,10 +2487,10 @@
           <h2>Hoan hô ${ch.name}! Hoàn thành trò chơi!</h2>
           <div class="result-score-big">${total ? `${gameState.score} / ${total}` : `${gameState.score} điểm`}</div>
           <p style="color:var(--muted);font-weight:700;">⭐ ${ch.name} nhận thêm +${gameState.stars} sao thưởng!</p>
-          ${vsResultBox(gMeta.title, gameState.score, total || "điểm", rvObj, "game", gameState.id)}
+          ${gopChung(gameState.stars, "game", gameState.id)}
           <div class="result-actions">
             <button type="button" class="btn-primary" data-start-game="${gameState.id}">Chơi lại</button>
-            <button type="button" class="btn-secondary" data-nav="compare">Bảng thi đua</button>
+            <button type="button" class="btn-secondary" data-nav="chung">Vào công viên</button>
             <button type="button" class="btn-secondary" data-nav="fun">Về Vui học</button>
           </div>
         </section>
@@ -2810,6 +2785,7 @@
     else if (screen === "tips") appView.innerHTML = tipsTemplate();
     else if (screen === "stories") appView.innerHTML = storiesTemplate();
     else if (screen === "compare") appView.innerHTML = compareTemplate();
+    else if (screen === "chung") appView.innerHTML = window.ViecChung.trang(haiBe());
     else if (screen === "fun") appView.innerHTML = funTemplate();
     else if (screen === "game") appView.innerHTML = gameTemplate();
     else if (screen === "nangcao") veNangCao();
@@ -2837,6 +2813,22 @@
   KH.veLai = () => { kyHome = 0; nhomAnh = null; changHome = null; veLai(); };
   document.addEventListener("visibilitychange", () => { if (!document.hidden && ngayVe !== localDateKey()) veLai(); });
 
+  // Báo cáo tuần cho bố mẹ (bao-cao.js): mỗi bé một báo cáo riêng, không xếp hạng.
+  window.BaoCao.gan({
+    tenKho: "Đỉnh Mây", dang: currentCharId, chu: esc,
+    ds: () => ["cherry", "berry"].map((id) => {
+      const p = store.profiles[id];
+      return {
+        id, ten: CHARACTERS[id].name, so: p.nhatKy, ngayHoc: p.ngayHoc, nangCao: p.nangCao, phieuLuu: p.phieuLuu,
+        // Chỉ lấy câu hỏi miệng được: không cần đoạn đọc, hình hay bài nghe.
+        cauSai: () => Object.entries(p.cauSai).filter(([k]) => traCau.has(k) && cungKy(k)).sort((x, y) => y[1].n - x[1].n || y[1].t - x[1].t)
+          .map(([k, v]) => ({ ...traCau.get(k), n: v.n })).filter(({ q }) => !q.context && !q.fig && !q.nghe && !tinhNhanh.has(q.id)).slice(0, 3)
+          .map(({ q, m, n }) => ({ de: chuDe(q), chon: q.options, dap: q.options[q.answer], n, bai: baiCua({ q, m }) }))
+      };
+    }),
+    moBai: (id, bai) => { switchCharacter(id); window.HocLieu.moBai(bai); }
+  });
+
   // Cổng để các tệp hoc-lieu.js, dong-bo.js dùng chung hồ sơ và hiệu ứng.
   window.SaoApp = {
     hoSo: currentProfile, mon: () => monHome, xongTro: finishMiniGame, tatTieng, xao: shuffled, nhanVat: currentChar, luu: saveState, ve: render, bao: showToast, phaoHoa: launchConfetti,
@@ -2846,10 +2838,10 @@
     hoSoCua: (id) => store.profiles[id],
     napHoSo: (id, x) => {
       store.profiles[id] = sanitizeProfile(x);
-      dauHoSo[id] = dauCua(store.profiles[id]);
+      dauHoSo[id] = dauCua(store.profiles[id]); saoCu[id] = store.profiles[id].stars;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (_err) {}
       syncHeader();
-      if (["home", "compare", "causai"].includes(screen)) render(true);
+      if (["home", "compare", "chung", "causai"].includes(screen)) render(true);
     }
   };
 
@@ -3108,7 +3100,7 @@
       const id = btn.dataset.rematchId;
       store.activeCharacter = otherCharId();
       saveState();
-      showToast("Đến lượt " + currentChar().emoji + " " + currentChar().name + " rồi!");
+      showToast("Đến lượt " + currentChar().name + " rồi!");
       if (t === "module") openModule(id);
       else if (t === "exam") openExam(id);
       else if (t === "daily") beginDaily();
@@ -3190,15 +3182,15 @@
       showToast("Đã đổi sang đề mới.");
     } else if (action === "reset-scores") {
       openConfirm(
-        "Đặt lại toàn bộ bảng thi đua?",
-        "Điểm số, số sao và lịch sử của cả Cherry và Berry sẽ quay về 0 để bắt đầu vòng thi mới. Các đoạn văn em đã viết vẫn được giữ lại.",
+        "Xóa điểm của cả hai bé?",
+        "Điểm, sao, khu vườn, truyện và sổ câu sai của cả Cherry và Berry sẽ về 0, không lấy lại được. Công viên chung, báo cáo tuần và các đoạn văn đã viết vẫn được giữ.",
         () => {
-          ["cherry", "berry"].forEach((id) => { const cu = store.profiles[id]; store.profiles[id] = { ...emptyProfile(), writingDrafts: cu.writingDrafts, viet: cu.viet, capNhat: cu.capNhat }; });
+          ["cherry", "berry"].forEach((id) => { const cu = store.profiles[id]; store.profiles[id] = { ...emptyProfile(), writingDrafts: cu.writingDrafts, viet: cu.viet, nhatKy: cu.nhatKy, capNhat: cu.capNhat }; });
           saveState();
-          showToast("Đã đặt lại bảng thi đua Cherry & Berry!");
+          showToast("Đã xóa điểm của Cherry và Berry.");
           render();
         },
-        "Đặt lại",
+        "Xóa điểm",
         "Giữ nguyên"
       );
     }

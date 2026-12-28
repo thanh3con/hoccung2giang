@@ -56,3 +56,14 @@ Bản trước khi nâng cấp nằm trong thư mục `sao lưu`.
 - `phieu-luu-trum.js`: 22 trùm, mỗi trùm 4 vòng. `tu` là tuần lớp học tới kiến thức cần dùng. Trùm tới vào thứ Sáu và ở lại tới khi có trùm mới. Mỗi vòng 1 sao, vòng cuối 2 sao; sai không mất gì. Lời giải mở khi trùm đã rời đi.
 - `vuon.js`, `vuon.css`: 20 loại cây, 12 bạn thú. Cứ 10 sao được 1 hạt giống nhưng sao không bị trừ. Mỗi ngày học cây lớn một bậc, bốn ngày là lớn hẳn, không bao giờ héo. Thú tới khi đủ điều kiện ghi sẵn, không có quay thưởng. Thêm cây hoặc thú thì viết ở cuối danh sách và không đổi mã `id` cũ.
 - Tiến độ nằm trong hồ sơ của từng bé, ở hai mục `phieuLuu` và `vuon`.
+
+## Báo cáo tuần cho bố mẹ
+
+- `bao-cao.js`, `bao-cao.css`: sổ ghi hằng ngày (câu đã làm theo từng bài, sao, việc khác) và bảng "Báo cáo tuần cho bố mẹ" mở từ thẻ lịch ở trang chủ. Hai tệp này giống hệt nhau ở app lớp 3 và lớp 7: sửa bên này thì chép sang bên kia.
+- Một bài cần từ 5 câu mới được nhận xét; dưới 70% là cần ôn, hơn trước từ 15 điểm phần trăm là tiến bộ. Chỉ nhận xét bài lớp đã học tới trong học kì của tuần đó.
+- Sổ nằm ở mục `nhatKy` của tiến độ. Chi tiết giữ 12 tuần, sao theo tuần giữ hơn 2 năm.
+
+## Công viên chung của Cherry và Berry
+
+- `viec-chung.js`, `viec-chung.css`: 14 công trình. Sao hai bé kiếm được trong tuần cộng lại để dựng, sao của từng bé không bị trừ. Chưa xong thì tuần sau góp tiếp; mỗi tuần xong nhiều nhất một công trình. Tiến độ tính lại từ sổ sao theo tuần của từng bé nên không lưu thêm gì. Thêm công trình thì viết vào cuối danh sách, giữ nguyên thứ tự và số sao của công trình cũ.
+- Bảng điểm hai bé không còn trên thanh chính, mở từ cuối trang Công viên. Sau mỗi lượt làm bài app hiện phần góp chung thay cho hộp so điểm.

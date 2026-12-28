@@ -860,30 +860,6 @@ img { max-width: 100%; height: auto; display: block; }
   border-radius: 18px;
   margin: 10px 0;
 }
-.vs-mini-box {
-  margin: 18px 0;
-  padding: 16px;
-  border-radius: 20px;
-  background: linear-gradient(135deg, #fff0f5, #f1f0ff);
-  border: 2px solid #e9d5ff;
-  text-align: left;
-}
-.vs-mini-grid {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 12px;
-  text-align: center;
-  margin-top: 10px;
-}
-.vs-pill {
-  background: #fff;
-  border-radius: 16px;
-  padding: 10px;
-  border: 2px solid var(--border);
-}
-.vs-pill strong { display: block; font-size: 15px; }
-.vs-pill span { font-family: var(--font-display); font-size: 22px; font-weight: 800; }
 .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
 
 /* WRITING CHALLENGE */
@@ -918,7 +894,7 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .compare-arena {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 1fr 1fr;
   gap: 16px;
   align-items: center;
 }
@@ -955,19 +931,6 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .metric-box strong { display: block; font-family: var(--font-display); font-size: 21px; }
 .metric-box small { font-size: 12px; font-weight: 700; color: var(--muted); }
-.vs-badge-big {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--cherry), var(--berry));
-  color: #fff;
-  font-family: var(--font-display);
-  font-size: 24px;
-  font-weight: 800;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 8px 20px rgba(108, 99, 255, 0.3);
-}
 
 .bar-compare-list {
   display: grid;
@@ -1028,18 +991,6 @@ img { max-width: 100%; height: auto; display: block; }
   font-size: 14.5px;
 }
 .compare-table th { background: #faf6ee; font-weight: 800; color: var(--muted); font-size: 13px; text-transform: uppercase; }
-.winner-pill {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-.winner-pill.w-cherry { background: var(--cherry-soft); color: var(--cherry-dark); }
-.winner-pill.w-berry { background: var(--berry-soft); color: var(--berry-dark); }
-.winner-pill.w-tie { background: #fef9c3; color: #854d0e; }
-.winner-pill.w-none { background: #f1f5f9; color: var(--muted); }
 
 .history-list {
   display: grid;
@@ -1219,7 +1170,6 @@ img { max-width: 100%; height: auto; display: block; }
 
 @media (max-width: 900px) {
   .home-hero, .top-cards-row, .lesson-layout, .compare-arena { grid-template-columns: 1fr; }
-  .vs-badge-big { margin: 0 auto; }
   .module-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
@@ -1964,8 +1914,7 @@ body {
 .story-reader-card,
 .char-card.char-cherry,
 .char-card.char-berry,
-.module-card.done,
-.vs-mini-box {
+.module-card.done {
   background: #ffffff;
   border-width: 1.5px;
   border-color: var(--border);
@@ -2084,7 +2033,6 @@ body {
 .story-card,
 .riddle-card,
 .game-hub-card,
-.vs-mini-box,
 .question-card,
 .result-card,
 .modal-card {

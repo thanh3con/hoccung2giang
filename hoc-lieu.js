@@ -89,7 +89,7 @@
   function kiemSo() {
     const S = st.lv, b = window.TOAN_LOI_VAN.dang.find(x => x.id === S.dang).bai[S.bai], s = b.buoc[S.buoc];
     if (!S.run.gia || !S.run.gia.so) return;
-    if (Number(S.run.gia.so) === s.kq) { app().am("correct"); moBuoc(S.buoc + 1); if (S.buoc >= b.buoc.length) { if (!hs().loiVan[b.id]) { hs().loiVan[b.id] = 1; app().congSao(1, "Giải xong một bài toán có lời văn!"); } app().luu(); } }
+    if (Number(S.run.gia.so) === s.kq) { app().am("correct"); moBuoc(S.buoc + 1); if (S.buoc >= b.buoc.length) { if (!hs().loiVan[b.id]) { hs().loiVan[b.id] = 1; app().congSao(1, "Giải xong một bài toán có lời văn!"); } window.BaoCao.viec(hs().nhatKy, "loivan"); app().luu(); } }
     else { S.saiSo = true; S.run = { checked: false }; app().am("wrong"); }
   }
 
@@ -187,7 +187,7 @@
     else if (loai === "vd-cau") { const d = window.VIET_DOAN.de.find(x => x.id === st.vd); chen(Number(n.dataset.b), d.cau[n.dataset.b][v]); }
     else if (loai === "vd-tu") chen(oCuoi, v);
     else if (loai === "vd-chep") { const t = ghepDoan(baiViet(st.vd)); if (!t) return app().bao("Em viết vài câu trước đã nhé."); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => app().bao("Đã chép đoạn văn.")).catch(() => app().bao("Máy chưa cho chép. Em bôi đen đoạn văn rồi chép nhé.")); }
-    else if (loai === "vd-xong") { const b = baiViet(st.vd), trong = b.o.findIndex(s => !s.trim()); if (trong >= 0) { app().bao(`Còn phần “${TEN_BUOC[trong]}” chưa viết.`); document.getElementById("vd" + trong)?.focus(); return; } if (!b.xong) { b.xong = 1; app().congSao(3, "Em đã viết xong một đoạn văn!"); app().phaoHoa(); } else app().bao("Đã lưu đoạn văn của em."); app().luu(); }
+    else if (loai === "vd-xong") { const b = baiViet(st.vd), trong = b.o.findIndex(s => !s.trim()); if (trong >= 0) { app().bao(`Còn phần “${TEN_BUOC[trong]}” chưa viết.`); document.getElementById("vd" + trong)?.focus(); return; } if (!b.xong) { b.xong = 1; window.BaoCao.viec(hs().nhatKy, "viet"); app().congSao(3, "Em đã viết xong một đoạn văn!"); app().phaoHoa(); } else app().bao("Đã lưu đoạn văn của em."); app().luu(); }
     else if (loai === "o-nhan") { st.nhan = Number(n.dataset.a); st.nhanCot = Number(n.dataset.b); app().ve(true); document.querySelector(".bn .chon")?.focus({ preventScroll: true }); }
     else if (loai === "che-tich") { st.cheTich = !st.cheTich; app().ve(true); }
     else if (loai === "kt-loc") { st.ktLoc = v; app().ve(true); }
@@ -198,5 +198,7 @@
   document.addEventListener("change", e => { const i = e.target.dataset?.tich; if (i === undefined || !st.vd) return; const v = baiViet(st.vd), k = Number(i); v.tich = e.target.checked ? [...v.tich, k] : v.tich.filter(x => x !== k); app().luu(); });
   document.addEventListener("keydown", e => { if (!st.lv || st.lv.pha !== "so" || !document.querySelector(".lv-lam .db-phim") || /TEXTAREA|INPUT/.test(e.target.tagName)) return; const k = /^\d$/.test(e.key) ? e.key : e.key === "Backspace" ? "xoa" : ""; if (k) { e.preventDefault(); st.lv.saiSo = false; window.DangBai.phim(k, { id: st.lv.run.choCau, kieu: "nhap" }, st.lv.run); app().ve(true); } else if (e.key === "Enter" && e.target.tagName !== "BUTTON") { kiemSo(); app().ve(true); } });
 
-  window.HocLieu = { trang: t => TRANG[t](), co: t => !!TRANG[t], sau, dem: () => ({ bai: 16, soDo: Object.keys(window.SO_DO.maps).length, loiVan: window.TOAN_LOI_VAN.soBai, viet: window.VIET_DOAN.de.length, khoTay: KT.length }), veDau: t => { if (t === "baihoc") st.bai = null; if (t === "sodo") st.soDo = null; if (t === "loivan") st.lv = null; if (t === "vietvan") st.vd = null; if (t === "tienganh") window.TiengAnh.veDau(); if (t === "sodo" || t === "baihoc") st.mon = app().mon(); if (t === "tudien") window.TiengAnh.moTuDien(); } };
+  // Mở thẳng một bài học, dùng cho báo cáo của bố mẹ.
+  function moBai(ma) { const v = ma.split("@")[0]; if (v.startsWith("e-")) window.TiengAnh.moUnit(v); else { st.bai = v; st.mon = v.startsWith("v") ? "vietnamese" : "math"; } app().den(v.startsWith("e-") ? "tienganh" : "baihoc"); }
+  window.HocLieu = { moBai, trang: t => TRANG[t](), co: t => !!TRANG[t], sau, dem: () => ({ bai: 16, soDo: Object.keys(window.SO_DO.maps).length, loiVan: window.TOAN_LOI_VAN.soBai, viet: window.VIET_DOAN.de.length, khoTay: KT.length }), veDau: t => { if (t === "baihoc") st.bai = null; if (t === "sodo") st.soDo = null; if (t === "loivan") st.lv = null; if (t === "vietvan") st.vd = null; if (t === "tienganh") window.TiengAnh.veDau(); if (t === "sodo" || t === "baihoc") st.mon = app().mon(); if (t === "tudien") window.TiengAnh.moTuDien(); } };
 })();

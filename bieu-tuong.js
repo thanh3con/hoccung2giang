@@ -34,6 +34,7 @@
     nghe: '<path d="M12 30V22a12 12 0 0 1 24 0v8"/><rect x="7" y="27" width="8" height="13" rx="4"/><rect x="33" y="27" width="8" height="13" rx="4"/>',
     vuihoc: '<path d="M15 15h18q9 0 10 13t-6 11q-4 0-7-7H18q-3 7-7 7-7 2-6-11t10-13zM15 21v7M11.500 24.500h7M33 22h.1M36 27h.1"/>',
     causai: '<path d="M10 6h24l5 5v31H10zM17 19l8 8M25 19l-8 8M17 35h14"/>',
+    congvien: '<circle cx="24" cy="19" r="14"/><path d="M24 5v28M10 19h28M14 9l20 20M34 9 14 29M24 19 13 43M24 19l11 24M9 43h30"/>',
     thidua: '<path d="M14 6h20v12a10 10 0 0 1-20 0zM14 10H6c0 8 3 11 8 11M34 10h8c0 8-3 11-8 11M24 28v8M15 42h18M19 36h10v6"/>',
     bangnhan: '<rect x="6" y="6" width="36" height="36" rx="6"/><path d="M18 6v36M30 6v36M6 18h36M6 30h36"/>',
     kheotay: '<circle cx="13" cy="35" r="6"/><circle cx="13" cy="13" r="6"/><path d="m18 17 23 18M18 31 41 13"/>',

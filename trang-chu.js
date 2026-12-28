@@ -54,7 +54,7 @@
     ];
     const diem = (h, id) => h.examScores[id] ? `${h.examScores[id].score}/${h.examScores[id].total}` : "–";
     const t = L.luc(), kyDe = e => !e.tuan ? kyNay : e.tuan[0] > 18 ? 2 : 1;
-    const de = ds => `<div>${ds.map(e => `<article class="de"><span class="the-bt">${bt(e.id)}</span><h3>${esc(e.title)}</h3><p>${e.count} câu${e.id === "convenient" ? " tính nhanh" : e.mon ? " Tiếng Anh" : " Toán và Tiếng Việt"}</p>${!he && e.tuan && kyDe(e) === kyNay && t.tuan < e.tuan[1] - 2 ? '<p class="lh-ghi">Có phần lớp chưa học tới</p>' : ""}<p class="de-diem"><span class="cr">Cherry ${diem(c.hoCherry, e.id)}</span><span class="br">Berry ${diem(c.hoBerry, e.id)}</span></p><button type="button" class="btn-primary" data-exam="${e.id}">Ôn có gợi ý</button>${e.id === "convenient" ? "" : `<button type="button" class="btn-secondary" data-thi="${e.id}">Thi thử 35 phút</button>`}</article>`).join("")}</div>`;
+    const de = ds => `<div>${ds.map(e => `<article class="de"><span class="the-bt">${bt(e.id)}</span><h3>${esc(e.title)}</h3><p>${e.count} câu${e.id === "convenient" ? " tính nhanh" : e.mon ? " Tiếng Anh" : " Toán và Tiếng Việt"}</p>${!he && e.tuan && kyDe(e) === kyNay && t.tuan < e.tuan[1] - 2 ? '<p class="lh-ghi">Có phần lớp chưa học tới</p>' : ""}<p class="de-diem"><span>${ho.examScores[e.id] ? `${nv.name} được ${diem(ho, e.id)}` : `${nv.name} chưa làm`}</span></p><button type="button" class="btn-primary" data-exam="${e.id}">Ôn có gợi ý</button>${e.id === "convenient" ? "" : `<button type="button" class="btn-secondary" data-thi="${e.id}">Thi thử 35 phút</button>`}</article>`).join("")}</div>`;
     const deNay = c.EXAMS.filter(e => he || kyDe(e) === kyNay), deKhac = c.EXAMS.filter(e => !deNay.includes(e));
     return `
     <section class="hero">${CANH_HERO}
@@ -69,6 +69,8 @@
     ${L.theHtml({ ngayHoc: ho.ngayHoc, dangDo: c.dangDo, nut: `<button type="button" class="btn-primary" data-action="start-daily">${c.dangDo ? "Làm tiếp" : "Bắt đầu"}</button>` })}
 
     ${window.PhieuLuu.theNha({ kho: ho.phieuLuu, ngayHoc: ho.ngayHoc, nut: k => `data-nav="${k === "truyen" ? "truyenky" : k}"`, rieng: window.Vuon.theNha(ho.vuon, ho.stars, ho.ngayHoc) })}
+
+    ${window.ViecChung.theNha([["cherry", c.hoCherry], ["berry", c.hoBerry]].map(([id, h]) => ({ id, ten: c.CHARS[id].name, so: h.nhatKy })))}
 
     ${window.NangCao.theNha(ho.nangCao, ten => `<button type="button" class="btn-primary to" data-nav="nangcao">${ten}</button>`)}
 
@@ -86,7 +88,7 @@
   }
   /* ---------- Cảnh đầu trang ----------
      Mọi trang bên trong mở đầu bằng cùng bầu trời và đồi của trang chủ (giống app lớp 7), mỗi góc một màu đất. */
-  const DAT = { baihoc: ["#ffb3c9"], sodo: ["#c5b3f3"], loivan: ["#ffd769"], vietvan: ["#93d3a0"], tienganh: ["#9bd3f2"], bangnhan: ["#9bd3f2"], causai: ["#ffbd9c"], kheotay: ["#efb3e4"], tips: ["#93d3a0", "meohay"], stories: ["#c5b3f3", "truyen"], fun: ["#ffd769", "vuihoc"], compare: ["#ffb3c9", "thidua"] };
+  const DAT = { baihoc: ["#ffb3c9"], sodo: ["#c5b3f3"], loivan: ["#ffd769"], vietvan: ["#93d3a0"], tienganh: ["#9bd3f2"], bangnhan: ["#9bd3f2"], causai: ["#ffbd9c"], kheotay: ["#efb3e4"], tips: ["#93d3a0", "meohay"], stories: ["#c5b3f3", "truyen"], fun: ["#ffd769", "vuihoc"], compare: ["#ffb3c9", "thidua"], chung: ["#93d3a0", "congvien"] };
   function trangTri(goc, man) {
     const d = DAT[man], h = d && goc.querySelector(".hl-dau, .section-heading"); if (!h || h.classList.contains("canh-dau")) return;
     h.classList.add("canh-dau"); h.style.setProperty("--dat", d[0]);
