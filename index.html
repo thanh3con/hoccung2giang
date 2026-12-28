@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" class="dang-mo">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,58 +13,9 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/app-icon-192.png">
   <link rel="icon" href="./assets/app-icon-192.png">
-  <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./giao-dien.css">
-  <link rel="stylesheet" href="./lich-hoc.css">
-  <link rel="stylesheet" href="./nang-cao.css">
-  <link rel="stylesheet" href="./phieu-luu.css">
-  <link rel="stylesheet" href="./vuon.css">
-  <link rel="stylesheet" href="./bao-cao.css">
-  <link rel="stylesheet" href="./viec-chung.css">
-  <script defer src="./ke-hoach-tuan.js"></script>
-  <script defer src="./lich-hoc.js"></script>
-  <script defer src="./nang-cao-bai.js"></script>
-  <script defer src="./nang-cao.js"></script>
-  <script defer src="./phieu-luu-truyen.js"></script>
-  <script defer src="./phieu-luu-trum.js"></script>
-  <script defer src="./phieu-luu.js"></script>
-  <script defer src="./vuon.js"></script>
-  <script defer src="./bao-cao.js"></script>
-  <script defer src="./viec-chung.js"></script>
-  <script defer src="./content.js"></script>
-  <script defer src="./question-bank.js"></script>
-  <script defer src="./extra-lop3.js"></script>
-  <script defer src="./fun-corner.js"></script>
-  <script defer src="./reading-library.js"></script>
-  <script defer src="./hinh-ve.js"></script>
-  <script defer src="./bieu-tuong.js"></script>
-  <script defer src="./sua-cau-hoi.js"></script>
-  <script defer src="./cau-hoi-toan.js"></script>
-  <script defer src="./cau-hoi-tv.js"></script>
-  <script defer src="./toan-loi-van.js"></script>
-  <script defer src="./viet-doan.js"></script>
-  <script defer src="./bai-hoc.js"></script>
-  <script defer src="./so-do-tu-duy-data.js"></script>
-  <script defer src="./tieng-anh-data.js"></script>
-  <script defer src="./tieng-anh-truyen.js"></script>
-  <script defer src="./tieng-anh-tu-dien.js"></script>
-  <script defer src="./tieng-anh-chu-de.js"></script>
-  <script defer src="./tieng-anh-kho.js"></script>
-  <script defer src="./dang-bai.js"></script>
-  <script defer src="./doc-truyen.js"></script>
-  <script defer src="./tieng-anh.js"></script>
-  <script defer src="./hoc-lieu.js"></script>
-  <script defer src="./tro-choi.js"></script>
-  <script defer src="./nhac-nen.js"></script>
-  <script defer src="./trang-chu.js"></script>
-  <script defer src="./am-thanh.js"></script>
-  <script defer src="./cap-nhat.js" data-khoa="sao-hoc-gioi-lop3"></script>
-  <script defer src="./app.js"></script>
-  <script defer src="./dong-bo.js"></script>
+  <style>.dang-mo body>*:not(#anToan),.an-toan body>*:not(#anToan){display:none!important}.dang-mo body::before{content:"Đang mở cổng vườn…";display:block;padding:40px 20px;font:700 20px/1.4 system-ui,sans-serif;text-align:center;color:#4a1f3d}</style>
 </head>
 <body class="theme-cherry" data-bg="paper">
-  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
-
   <div class="app-shell">
     <header class="topbar">
       <button class="brand" id="brandHomeBtn" type="button" aria-label="Về trang chủ">
@@ -120,5 +71,6 @@
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./khoi-dong.js"></script>
 </body>
 </html>

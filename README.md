@@ -22,12 +22,21 @@ App học lớp 3 của Cherry và Berry: Toán, Tiếng Việt (SGK bộ Kết 
 | `doc-truyen.js` | Kể truyện liền mạch, đổi giọng theo nhân vật |
 | `am-thanh.js` | Tiếng trả lời đúng, sai lấy từ thư mục `âm thanh`, gắn sẵn trong app |
 | `giao-dien.css` | Giao diện mới, nạp sau `styles.css` |
+| `khoi-dong.js` | Tệp duy nhất `index.html` gọi: nạp các tệp khác theo thứ tự, ghi từng bước, mở trang an toàn khi lần trước máy tắt app |
+| `kiem-tra.js`, `sua.html` | Kiểm tra máy từng bước, và trang cứu hộ cho máy cứ bị tắt app |
 | `cap-nhat.js` | Tự thay bản mới lúc rảnh, chế độ nhẹ và nhật ký khi iPad tắt app đột ngột |
 | `dong-bo.js` | Lưu tiến độ chung, chỉ dùng ở bản đăng trên Claude |
 
 Sửa tệp nào thì tăng số của `CACHE` trong `service-worker.js` để máy nhận bản mới. Mọi tệp ghi trong `FILES` phải có đủ trên web, thiếu một tệp là máy không lên được bản mới.
 
-Tránh lỗi iPad tự tắt app: không gọi `speechSynthesis.getVoices()` lúc mở app hay trong `voiceschanged`, không đặt hoạt ảnh `infinite` ở trang chủ, chỉ tạo tiếng và tải từ điển khi cần.
+Tránh lỗi iPad tự tắt app: không gọi `speechSynthesis.getVoices()` lúc mở app hay trong `voiceschanged`, không đặt hoạt ảnh `infinite` ở trang chủ, chỉ tạo tiếng và tải từ điển khi cần. Không dùng `backdrop-filter` hay `filter` ở trang chủ, tranh lớn để dạng ảnh (`lamAnh` trong `trang-chu.js`) chứ không để nét vẽ trong trang.
+
+## Khi iPad tự tắt app
+
+- Thêm tệp `.js` hay `.css` thì ghi vào danh sách trong `khoi-dong.js` và `FILES` trong `service-worker.js`.
+- App bị tắt trong phút đầu thì lần mở sau hiện trang an toàn chỉ có chữ, bấm mới vào app. Mỗi lần bị tắt app nhẹ thêm một mức: 1 bỏ tranh nền và hiệu ứng, 2 bỏ thêm hình trang chủ, phông chữ, bóng, 3 chỉ còn chữ và nút. Chân trang có nút để nâng lên lại.
+- Nút "Kiểm tra máy" thử lần lượt 15 thứ app dùng rồi chỉ ra thứ làm máy tắt. Mở thẳng: thêm `#kiem-tra` vào địa chỉ app.
+- App cứ tắt ngay khi vào: mở `sua.html` ở cùng địa chỉ. Không xóa biểu tượng app hay dữ liệu trang web, vì tiến độ của bé nằm ở đó.
 
 ## Lịch học và bài hôm nay
 

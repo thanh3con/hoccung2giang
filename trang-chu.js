@@ -18,6 +18,14 @@
 
   const CANH_HERO = `<svg class="hero-canh" viewBox="0 0 1200 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="troi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc2d6"/><stop offset=".62" stop-color="#ffe4d2"/><stop offset="1" stop-color="#fff3da"/></linearGradient></defs><rect width="1200" height="430" fill="url(#troi)"/><circle cx="640" cy="92" r="46" fill="#ffd769"/><circle cx="640" cy="92" r="62" fill="#ffd769" opacity=".32"/>${may(780, 46, .72)}${may(1080, 66, .95)}${may(470, 36, .5)}<path d="M0 300Q170 214 360 282T760 262t440 34v134H0z" fill="#bfe6c4"/><path d="M0 352q210-74 470-22t420-6q170-38 310 14v92H0z" fill="#93d3a0"/><path d="M0 404q300-46 640-14t560-10v50H0z" fill="#6dbd82"/>${daoNo(62, 372, 1.25)}${daoNo(1150, 366, 1.3)}${daoNo(596, 340, .74)}${nha(700, 336, .72)}${[[130, 392], [190, 402], [330, 398], [420, 396], [520, 398], [640, 396], [1084, 390], [1010, 400]].map(([x, y], i) => bong(x, y - 12, .9, ["#ff6f9c", "#a48be6", "#fff", "#ffd05a"][i % 4])).join("")}${buom(566, 200, .8)}${buom(700, 150, .7, "#a48be6")}</svg>`;
 
+  /* Tranh lớn chỉ để trang trí: đưa vào trang như một tấm ảnh, không để hàng trăm nét vẽ nằm trong trang (Safari trên iPad nhẹ hơn nhiều).
+     Bản nhẹ (window.MUC_NHE, xem khoi-dong.js) thì bỏ hẳn tranh. */
+  const MAN_HEP = window.matchMedia("(max-width: 759px)"), kieuDat = () => MAN_HEP.matches ? "dai" : "rong", anhNho = {};
+  const lamAnh = (khoa, svg, lop, them = "") => window.MUC_NHE ? "" : `<img class="${lop}" alt="" aria-hidden="true" ${them} src="${anhNho[khoa] ||= "data:image/svg+xml," + encodeURIComponent(svg().replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '))}">`;
+  const anhDat = (mon, so) => { const k = kieuDat(); return lamAnh([mon, k, so].join(), () => dat(mon, k, so), "dat " + k, `data-dat="${mon},${so}"`); };
+  // Xoay máy hoặc đổi cỡ cửa sổ qua mốc màn hẹp thì đổi tranh bản đồ cho khớp.
+  MAN_HEP.addEventListener("change", () => document.querySelectorAll("img[data-dat]").forEach(i => { const [mon, so] = i.dataset.dat.split(","); i.outerHTML = anhDat(mon, Number(so)); }));
+
   /* ---------- Bản đồ ---------- */
   const V5 = { rong: [[100, 250], [290, 130], [480, 270], [670, 130], [860, 260]], dai: [[95, 110], [265, 260], [95, 410], [265, 560], [95, 710]] };
   const V4 = { rong: [[120, 250], [360, 130], [600, 270], [840, 140]], dai: [[95, 130], [265, 320], [95, 510], [265, 700]] };
@@ -57,7 +65,7 @@
     const de = ds => `<div>${ds.map(e => `<article class="de"><span class="the-bt">${bt(e.id)}</span><h3>${esc(e.title)}</h3><p>${e.count} câu${e.id === "convenient" ? " tính nhanh" : e.mon ? " Tiếng Anh" : " Toán và Tiếng Việt"}</p>${!he && e.tuan && kyDe(e) === kyNay && t.tuan < e.tuan[1] - 2 ? '<p class="lh-ghi">Có phần lớp chưa học tới</p>' : ""}<p class="de-diem"><span>${ho.examScores[e.id] ? `${nv.name} được ${diem(ho, e.id)}` : `${nv.name} chưa làm`}</span></p><button type="button" class="btn-primary" data-exam="${e.id}">Ôn có gợi ý</button>${e.id === "convenient" ? "" : `<button type="button" class="btn-secondary" data-thi="${e.id}">Thi thử 35 phút</button>`}</article>`).join("")}</div>`;
     const deNay = c.EXAMS.filter(e => he || kyDe(e) === kyNay), deKhac = c.EXAMS.filter(e => !deNay.includes(e));
     return `
-    <section class="hero">${CANH_HERO}
+    <section class="hero">${lamAnh("doi", () => CANH_HERO, "hero-canh")}
       <div class="hero-chu"><h1>${nv.name} ơi, mình ra vườn học nhé!</h1>
         <div class="hero-nut">${c.xongNay ? "" : `<button type="button" class="btn-primary to" data-action="start-daily">${c.dangDo ? "Làm tiếp bài hôm nay" : "Bài hôm nay"}</button>`}<button type="button" class="${c.xongNay ? "btn-primary" : "btn-secondary"} to" data-module="${sau.id}">${ho.totalAnswered ? "Học tiếp" : "Bắt đầu"}: ${esc(ten(sau))}</button>${c.xongNay ? `<button type="button" class="btn-secondary to" data-nav="nangcao">Thử bài khó</button>` : ""}</div>
         <div class="bac"><span class="bac-hinh"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 54h44" stroke="#a8683f" stroke-width="5" stroke-linecap="round"/><path d="M30 54V${50 - b.i * 5}" stroke="#4f9e63" stroke-width="4" stroke-linecap="round"/><path d="M30 46c-9 0-12-5-12-9 8 0 12 3 12 9zM30 42c9 0 12-5 12-9-8 0-12 3-12 9z" fill="#4f9e63"/>${b.i > 1 ? hoa(30, 20, .9 + b.i * .12, b.i > 3 ? "#d42a5b" : "#ff8fb1") : ""}</svg></span><div><p><b>${b.ten}</b><span>${ho.stars} sao</span></p><div class="vach"><i style="width:${Math.max(4, b.pt)}%"></i></div><small>${b.sau ? `Thêm ${b.con} sao để thành ${b.sau}` : "Khu vườn đã nở rộ!"}</small></div></div>
@@ -77,7 +85,7 @@
     <section class="ban-do"><header><div><h2>Bản đồ ${{ math: "Toán", vietnamese: "Tiếng Việt", english: "Tiếng Anh" }[mon]} lớp 3</h2><p>Đã qua ${xong}/${ds.length} chặng. Đúng từ 70% là hoa nở vàng.</p></div>
       <div class="mon-tab" role="tablist" aria-label="Chọn môn">${[["math", "Toán"], ["vietnamese", "Tiếng Việt"], ["english", "Tiếng Anh"]].map(([k, t]) => `<button type="button" role="tab" aria-selected="${mon === k}" data-mon="${k}">${t}</button>`).join("")}</div>
       <div class="lh-ky" role="group" aria-label="Chọn học kì">${[1, 2].map(k => `<button type="button" data-ky="${k}" aria-pressed="${k === ky}">${L.tenKy(k)}${he ? "" : k === kyNay ? " · đang học" : k > kyNay ? " · chưa học" : " · đã qua"}</button>`).join("")}</div></header>${A ? `<div class="loc nhom-anh" role="group" aria-label="Chọn chủ điểm">${window.TIENG_ANH.chuDe.map(([, vi, tu], i) => Math.floor(i / 2) + 1 !== ky ? "" : `<button type="button" data-nhom-anh="${i}" aria-pressed="${c.nhomAnh === i}">Unit ${tu + 1} đến ${tu + 5}: ${vi}</button>`).join("")}</div>` : ""}
-      <div class="vuon">${dat(mon, "rong", hien.length)}${dat(mon, "dai", hien.length)}${hien.map(tram).join("")}</div>
+      <div class="vuon">${anhDat(mon, hien.length)}${hien.map(tram).join("")}</div>
       <div class="chang"><span class="the-bt to">${A ? `<span class="so-unit">${mo.id.slice(2)}</span>` : bt(mo.goc)}</span><div><h3>${esc(mo.title)}</h3><p>${esc(mo.goal)}</p><small>${L.nhan(mo.id)}. ${moDiem ? `Điểm cao nhất ${moDiem.score}/${moDiem.total || 20}. ` : ""}Kho ${mo.questions.length} câu, mỗi lượt 20 câu mới.${hoKia.bestScores[mo.id] ? ` ${kia.name}: ${hoKia.bestScores[mo.id].score}/${hoKia.bestScores[mo.id].total || 20}.` : ""}</small></div><div class="chang-nut"><button type="button" class="btn-primary" data-module="${mo.id}">Luyện 20 câu</button><button type="button" class="btn-secondary" data-hl="mo-bai" data-v="${mo.goc}">Xem bài học</button><button type="button" class="btn-secondary" data-hl="mo-sodo" data-v="${mo.goc}">Sơ đồ</button></div></div>
     </section>
 
@@ -94,5 +102,7 @@
     h.classList.add("canh-dau"); h.style.setProperty("--dat", d[0]);
     h.insertAdjacentHTML("afterbegin", `<svg class="cd-nen" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="1070" cy="98" r="26" fill="#ffd769"/><circle cx="1070" cy="98" r="37" fill="#ffd769" opacity=".3"/>${may(690, 92, .5)}${may(930, 78, .36)}<g fill="${d[0]}"><path opacity=".45" d="M0 158Q190 96 400 146T820 132t380 14v60H0z"/><path opacity=".8" d="M0 178q240-44 560-10t640-12v50H0z"/></g>${bong(1010, 158, .8, "#fff")}${bong(1120, 162, .9, "#ff8fb1")}${bong(880, 166, .7, "#fff")}</svg><span class="cd-hinh" aria-hidden="true">${bt(d[1] || man)}</span>`);
   }
-  window.TrangChu = { trangTri, ve, bac, saoCua };
+  // Ba kiểu tranh để kiem-tra.js thử trên máy thật.
+  const tranh = { doi: () => CANH_HERO, banDo: () => dat("math", "rong", 5), anh: () => lamAnh("doi", () => CANH_HERO, "hero-canh") };
+  window.TrangChu = { trangTri, ve, bac, saoCua, tranh };
 })();

@@ -461,8 +461,9 @@
   }
 
   function launchConfetti() {
-    const canvas = document.getElementById("confettiCanvas");
-    if (!canvas) return;
+    // Tấm vẽ pháo giấy chỉ tạo khi cần và bỏ ngay sau đó, bản nhẹ thì không bắn.
+    if (window.MUC_NHE || document.getElementById("confettiCanvas")) return;
+    const canvas = document.createElement("canvas"); canvas.id = "confettiCanvas"; canvas.className = "confetti-canvas"; canvas.setAttribute("aria-hidden", "true"); document.body.append(canvas);
     const ctx = canvas.getContext("2d");
     canvas.style.display = "block";
     canvas.width = window.innerWidth;
@@ -495,7 +496,7 @@
       });
       frame += 1;
       if (frame < 95) requestAnimationFrame(tick);
-      else { canvas.width = canvas.height = 1; canvas.style.display = "none"; } // trả bộ nhớ cho máy
+      else { canvas.width = canvas.height = 1; canvas.remove(); } // trả bộ nhớ cho máy
     }
     requestAnimationFrame(tick);
   }
@@ -2774,6 +2775,8 @@
 
   let manTruoc = "";
   function render(giuCho) {
+    const moMan = window.MoApp && screen !== manTruoc.split(":")[0]; // ghi bước cho khoi-dong.js: máy tắt lúc vẽ màn nào thì biết màn đó
+    if (moMan) window.MoApp.buoc("vẽ " + screen);
     syncHeader();
     if (window.HocLieu.co(screen)) appView.innerHTML = window.HocLieu.trang(screen);
     else if (screen === "lesson") appView.innerHTML = lessonTemplate();
@@ -2791,7 +2794,7 @@
     else if (screen === "nangcao") veNangCao();
     else if (screen === "truyenky" || screen === "trum") vePhieuLuu(manTruoc !== screen);
     else if (screen === "khuvuon") veVuon(manTruoc !== screen);
-    else appView.innerHTML = homeTemplate();
+    else appView.innerHTML = window.MUC_NHE > 1 ? homeTemplate().replace(/<svg[\s\S]*?<\/svg>|<img[^>]*>/g, "") : homeTemplate();
     window.TrangChu.trangTri(appView, screen);
     window.HocLieu.sau(appView);
     window.DocTruyen.sau();
@@ -2804,6 +2807,7 @@
     nhac.update(Boolean(dangHoi) && !dangHoi.nghe, dangHoi ? dangHoi.id : "");
     if (man !== manTruoc) tatTieng();
     if (man !== manTruoc && r && !r.finished && r.questions[r.index] && r.questions[r.index].nghe) window.DocTo.docAnh(r.questions[r.index].nghe);
+    if (moMan) { const ten = "đã hiện " + screen; requestAnimationFrame(() => requestAnimationFrame(() => window.MoApp.buoc(ten))); }
     manTruoc = man;
   }
 
